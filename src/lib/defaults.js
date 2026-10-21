@@ -4,7 +4,7 @@ export const APP_NAME = 'FieldLogger';
 // Bump DATA_VERSION whenever the shape of saved data changes, and add a MIGRATIONS step
 // that upgrades data from the version before. Steps run on load, after main.js has
 // snapshotted the data folder. Data from a newer FieldLogger opens read-only instead.
-export const DATA_VERSION = 5;
+export const DATA_VERSION = 6;
 
 const MIGRATIONS = {
   // 1.3.0 added implementations and customer codes to clients.
@@ -29,6 +29,9 @@ const MIGRATIONS = {
     const at = after >= 0 ? after + 1 : types.length;
     return { ...d, actionTypes: [...types.slice(0, at), telematics, ...types.slice(at)] };
   },
+  // 2.0 adds transformation tiers to client.implementations. Nothing to convert, but the new
+  // version number makes older FieldLoggers open this data read-only instead of mislabeling it.
+  6: (d) => d,
 };
 
 export const dataVersionOf = (raw) => Number(raw?.version) || 1;
@@ -163,16 +166,30 @@ export const MILESTONES = [
 // B2W products a client can be implementing. Each has its own milestone list so they can
 // diverge later; Schedule and Maintain use Track's outline for now.
 export const IMPLEMENTATIONS = [
-  { id: 'estimate', name: 'Estimate', icon: 'calculator', delivery: 'BS-SVC-B2WIMP-ESTPRO', milestones: MILESTONES },
-  { id: 'track', name: 'Track', icon: 'clipboard-list', delivery: 'BS-SVC-B2WIMP-TRK', milestones: MILESTONES },
-  { id: 'schedule', name: 'Schedule', icon: 'calendar-range', delivery: '', milestones: MILESTONES },
-  { id: 'maintain', name: 'Maintain', icon: 'wrench', delivery: '', milestones: MILESTONES },
-  { id: 'employee', name: 'Field Employee', icon: 'hard-hat', delivery: 'Professional Implementation and Training Services (B2W Employee App)', milestones: MILESTONES },
+  { id: 'estimate', kind: 'implementation', name: 'Estimate', icon: 'calculator', delivery: 'BS-SVC-B2WIMP-ESTPRO', milestones: MILESTONES },
+  { id: 'track', kind: 'implementation', name: 'Track', icon: 'clipboard-list', delivery: 'BS-SVC-B2WIMP-TRK', milestones: MILESTONES },
+  { id: 'schedule', kind: 'implementation', name: 'Schedule', icon: 'calendar-range', delivery: '', milestones: MILESTONES },
+  { id: 'maintain', kind: 'implementation', name: 'Maintain', icon: 'wrench', delivery: '', milestones: MILESTONES },
+  { id: 'employee', kind: 'implementation', name: 'Field Employee', icon: 'hard-hat', delivery: 'Professional Implementation and Training Services (B2W Employee App)', milestones: MILESTONES },
 ];
 
-export const milestoneName = (id) => MILESTONES.find((m) => m.id === id)?.name || '';
+// Transformation tiers work just like implementations (stored in the same client.implementations
+// list, told apart by `kind`). Their milestones aren't defined yet: until they are, a tier is
+// simply in progress or marked complete. Add { id, name } items to a tier's list to give it a
+// checklist; progress, Log Action milestone ticking and status updates pick them up automatically.
+export const TRANSFORMATIONS = [
+  { id: 'transformation-1', kind: 'transformation', name: 'Tier 1 Transformation', short: 'Tier 1', icon: 'wand-sparkles', delivery: '', milestones: [] },
+  { id: 'transformation-2', kind: 'transformation', name: 'Tier 2 Transformation', short: 'Tier 2', icon: 'wand-sparkles', delivery: '', milestones: [] },
+  { id: 'transformation-3', kind: 'transformation', name: 'Tier 3 Transformation', short: 'Tier 3', icon: 'wand-sparkles', delivery: '', milestones: [] },
+];
 
-export const implementationDef = (product) => IMPLEMENTATIONS.find((p) => p.id === product) || IMPLEMENTATIONS[0];
+const ALL_WORK = [...IMPLEMENTATIONS, ...TRANSFORMATIONS];
+
+export const milestoneName = (id) => [MILESTONES, ...TRANSFORMATIONS.map((t) => t.milestones)].flat().find((m) => m.id === id)?.name || '';
+
+// An unknown product (e.g. data from a newer version) shows as such rather than as Estimate.
+const UNKNOWN_WORK = { id: 'unknown', kind: 'implementation', name: 'Other', icon: 'circle-dot', delivery: '', milestones: [] };
+export const implementationDef = (product) => ALL_WORK.find((p) => p.id === product) || { ...UNKNOWN_WORK, id: product };
 
 // How far along an implementation is: { done, total }.
 export function implementationProgress(impl) {

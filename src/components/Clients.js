@@ -4,7 +4,7 @@ import {
   useSession, useUi, setUi, addClient, updateClient, deleteClient, saveContact, deleteContact, openLog, openEdit, confirmDialog, toast, copyText,
   addImplementation, removeImplementation, toggleMilestone, setMilestoneDate, setImplementationComplete, newImplementation,
 } from '../lib/store.js';
-import { ERP_LOGOS, ERP_SYSTEMS, IMPLEMENTATIONS, PALETTE, implementationDef, implementationProgress } from '../lib/defaults.js';
+import { ERP_LOGOS, ERP_SYSTEMS, IMPLEMENTATIONS, TRANSFORMATIONS, PALETTE, implementationDef, implementationProgress } from '../lib/defaults.js';
 import { dateKey, todayKey, parseKey, addDays, startOfWeek, combine, fmtHours, fmtDateLong, fmtDateShort, relativeTime } from '../lib/time.js';
 import { entryImplementation, entryMinutes, entryTimeText, renderLine, totalMinutes } from '../lib/notes.js';
 import { processLogo, chooseImage } from '../lib/image.js';
@@ -105,7 +105,8 @@ function ProgressBar({ done, total }) {
   return html`<span class="mini-bar"><span style=${{ width: `${total ? (done / total) * 100 : 0}%` }}></span></span>`;
 }
 
-// One line per implementation on the client card: name, progress, or a Complete tick.
+// One line per implementation or transformation on the client card: name, progress, or a
+// Complete tick. Work without milestones (transformations for now) just says "In progress".
 function CardImplementations({ list }) {
   if (!list.length) return html`<div class="cc-impls"><span class="cc-impls-empty">No implementations yet</span></div>`;
   return html`<div class="cc-impls">
@@ -116,7 +117,9 @@ function CardImplementations({ list }) {
         <span class="cc-impl-name"><${Icon} name=${def.icon} size=${13} />${def.name}</span>
         ${i.complete
           ? html`<span class="cc-impl-done"><${Icon} name="check" size=${12} stroke=${3} /> Complete</span>`
-          : html`<${ProgressBar} done=${p.done} total=${p.total} /><span class="cc-impl-count">${p.done}/${p.total}</span>`}
+          : p.total
+            ? html`<${ProgressBar} done=${p.done} total=${p.total} /><span class="cc-impl-count">${p.done}/${p.total}</span>`
+            : html`<span class="cc-impl-open">In progress</span>`}
       </div>`;
     })}
   </div>`;
@@ -257,7 +260,8 @@ function ClientDetail({ client: c, data }) {
 
     <div class="detail-grid">
       <div class="detail-main">
-        <${ImplementationsCard} client=${c} entries=${entries} />
+        <${ImplementationsCard} client=${c} entries=${entries} kind="implementation" />
+        <${ImplementationsCard} client=${c} entries=${entries} kind="transformation" />
         <div class="stat-tiles">
           <div class="stat-tile"><span class="eyebrow">This week</span><b>${fmtHours((stats?.week || 0) / 60)}<small>h</small></b></div>
           <div class="stat-tile"><span class="eyebrow">This month</span><b>${fmtHours(monthMinutes / 60)}<small>h</small></b></div>
@@ -331,30 +335,47 @@ function ClientDetail({ client: c, data }) {
   </div>`;
 }
 
-// The client's implementations (Estimate, Track, …), each with its Kantata milestone checklist.
-function ImplementationsCard({ client: c, entries }) {
-  const list = c.implementations || [];
+// The two kinds of tracked work on a client page. Both live in client.implementations.
+const WORK_KINDS = {
+  implementation: {
+    title: 'Implementations', icon: 'list-checks', defs: IMPLEMENTATIONS,
+    empty: (c) => `Add the products ${c.name} is implementing (Estimate, Track, Schedule, Maintain, Field Employee) to track their milestones.`,
+  },
+  transformation: {
+    title: 'Transformations', icon: 'wand-sparkles', defs: TRANSFORMATIONS,
+    empty: (c) => `Add a Tier 1, 2 or 3 transformation for ${c.name} to track it, then mark it complete when it's done.`,
+  },
+};
+
+// "Estimate implementation" / "Tier 2 Transformation": how a piece of work is named in messages.
+const workLabel = (def) => (def.kind === 'transformation' ? def.name : `${def.name} implementation`);
+
+// The client's implementations (Estimate, Track, …) or transformations (Tier 1-3), each with its
+// milestone checklist.
+function ImplementationsCard({ client: c, entries, kind = 'implementation' }) {
+  const cfg = WORK_KINDS[kind];
+  const list = (c.implementations || []).filter((i) => implementationDef(i.product).kind === kind);
   // Logged time per implementation.
   const minutesBy = useMemo(() => {
     const m = {};
     for (const e of entries) if (e.implementationId) m[e.implementationId] = (m[e.implementationId] || 0) + entryMinutes(e);
     return m;
   }, [entries]);
-  // One in-progress implementation per product; a finished one can be started again.
+  // One in-progress one per product or tier; a finished one can be started again.
   const inProgress = new Set(list.filter((i) => !i.complete).map((i) => i.product));
-  const addable = IMPLEMENTATIONS.filter((p) => !inProgress.has(p.id));
+  const addable = cfg.defs.filter((p) => !inProgress.has(p.id));
   const add = (p) => {
     addImplementation(c.id, p.id);
-    toast(`Added ${p.name} implementation`, { icon: p.icon });
+    toast(`Added ${workLabel(p)}`, { icon: p.icon });
   };
   return html`<div class="card">
     <div class="card-head">
-      <h3><${Icon} name="list-checks" size=${17} /> Implementations</h3>
+      <h3><${Icon} name=${cfg.icon} size=${17} /> ${cfg.title}</h3>
       ${addable.length > 0 && html`<${Menu} trigger=${({ toggle }) => html`<${Button} size="sm" variant="ghost" icon="plus" onClick=${toggle}>Add<//>`}
         items=${addable.map((p) => ({ label: p.name, icon: p.icon, run: () => add(p) }))} />`}
     </div>
     ${list.length === 0
-      ? html`<p class="card-empty">Add the products ${c.name} is implementing (Estimate, Track, Schedule, Maintain, Field Employee) to track their milestones.</p>`
+      ? html`<p class="card-empty">${cfg.empty(c)}</p>`
       : html`<div class="impls">
           ${list.map((i) => html`<${ImplementationPanel} key=${i.id} client=${c} impl=${i} minutes=${minutesBy[i.id] || 0} />`)}
         </div>`}
@@ -390,14 +411,15 @@ function ImplementationPanel({ client: c, impl, minutes }) {
   const [open, setOpen] = useState(!impl.complete);
   useEffect(() => { setOpen(!impl.complete); }, [impl.complete]);
   const allDone = p.done === p.total;
+  const label = workLabel(def);
 
   const complete = () => {
     setImplementationComplete(c.id, impl.id, true);
-    toast(`${def.name} implementation marked complete`, { icon: 'party-popper' });
+    toast(`${label} marked complete`, { icon: 'party-popper' });
   };
   const remove = async () => {
     const ok = await confirmDialog({
-      title: `Remove the ${def.name} implementation?`,
+      title: `Remove the ${label}?`,
       message: p.done ? `Its ${p.done} checked ${p.done === 1 ? 'milestone' : 'milestones'} will be cleared. Your logged entries are not affected.` : 'Your logged entries are not affected.',
       confirmLabel: 'Remove',
       danger: true,
@@ -417,15 +439,16 @@ function ImplementationPanel({ client: c, impl, minutes }) {
       </button>
       ${impl.complete
         ? html`<span class="badge badge-ok"><${Icon} name="check" size=${11} stroke=${3} /> Complete ${impl.completedAt ? fmtDateShort(new Date(impl.completedAt)) : ''}</span>`
-        : html`<span class="impl-count">${p.done}/${p.total}</span>
-            <${Button} size="sm" variant=${allDone ? 'primary' : 'ghost'} icon="circle-check" onClick=${complete}>Mark complete<//>`}
+        : html`${p.total > 0 && html`<span class="impl-count">${p.done}/${p.total}</span>`}
+            <${Button} size="sm" variant=${allDone && p.total ? 'primary' : 'ghost'} icon="circle-check" onClick=${complete}>Mark complete<//>`}
       <${Menu} trigger=${({ toggle }) => html`<${IconButton} icon="ellipsis" label="More" size=${16} onClick=${toggle} />`} items=${[
         impl.complete && { label: 'Reopen', icon: 'rotate-ccw', run: () => setImplementationComplete(c.id, impl.id, false) },
-        { label: 'Remove implementation', icon: 'trash-2', danger: true, run: remove },
+        { label: def.kind === 'transformation' ? 'Remove transformation' : 'Remove implementation', icon: 'trash-2', danger: true, run: remove },
       ]} />
     </header>
-    ${!impl.complete && html`<${ProgressBar} done=${p.done} total=${p.total} />`}
-    ${open && html`<div class="milestones" style=${{ '--rows': Math.ceil(def.milestones.length / 2) }}>
+    ${!impl.complete && p.total > 0 && html`<${ProgressBar} done=${p.done} total=${p.total} />`}
+    ${open && !impl.complete && p.total === 0 && html`<p class="impl-no-milestones">Milestones for this ${def.kind === 'transformation' ? 'tier' : 'product'} aren't set up yet. Mark it complete when it's done.</p>`}
+    ${open && p.total > 0 && html`<div class="milestones" style=${{ '--rows': Math.ceil(def.milestones.length / 2) }}>
       ${def.milestones.map((m) => {
         const at = impl.done?.[m.id];
         return html`<div class=${cx('milestone', at && 'is-done')}>
@@ -594,6 +617,13 @@ export function ClientForm({ client, onClose, count = 0 }) {
         <div class="chips">
           ${IMPLEMENTATIONS.map((p) => html`<button type="button" class=${cx('chip', f.products.includes(p.id) && 'is-active')} aria-pressed=${f.products.includes(p.id)} onClick=${() => toggleProduct(p.id)}>
             <${Icon} name=${f.products.includes(p.id) ? 'check' : p.icon} size=${14} />${p.name}
+          </button>`)}
+        </div>
+      <//>
+      <${Field} label="Transformations" group hint="Pick the transformation tiers for this client.">
+        <div class="chips">
+          ${TRANSFORMATIONS.map((p) => html`<button type="button" class=${cx('chip', f.products.includes(p.id) && 'is-active')} aria-pressed=${f.products.includes(p.id)} onClick=${() => toggleProduct(p.id)}>
+            <${Icon} name=${f.products.includes(p.id) ? 'check' : p.icon} size=${14} />${p.short}
           </button>`)}
         </div>
       <//>

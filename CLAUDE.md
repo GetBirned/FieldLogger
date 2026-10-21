@@ -52,6 +52,9 @@ meetings show as dashed suggestions; logging one stores its `calendarKey` on the
   `<id>-previous.json`; the first launch of a new version copies the data folder to `backups/pre-update-*` before
   anything reads it. Changing the saved data shape means bumping `DATA_VERSION` and adding a `MIGRATIONS` step in
   `src/lib/defaults.js`. Newer data opens read-only, and main refuses saves with an older data version.
+- Implementations (Estimate, Track, …) and transformation tiers (Tier 1-3) share `client.implementations`; their
+  definitions (`IMPLEMENTATIONS`, `TRANSFORMATIONS` in `src/lib/defaults.js`) carry a `kind`. Tier milestone lists
+  are empty until the real milestones are known; filling one in turns on its checklist everywhere.
 - `signIn` registers the profile before writing data. `profiles:list` re-adopts unregistered data files as "Recovered profile".
 
 ## Verifying changes

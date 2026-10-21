@@ -114,10 +114,14 @@ export function LogModal({ state }) {
     const open = impls.filter((i) => !i.complete);
     if (open.length === 1) return open[0].id;
     // Several in progress: prefer the one still waiting on this action's milestone.
-    const waiting = type?.milestone ? open.filter((i) => !i.done?.[type.milestone]) : [];
+    const waiting = type?.milestone
+      ? open.filter((i) => implementationDef(i.product).milestones.some((m) => m.id === type.milestone) && !i.done?.[type.milestone])
+      : [];
     return waiting.length === 1 ? waiting[0].id : null;
   };
   const picked = implId === undefined ? autoImpl() : implId;
+  const kinds = new Set(impls.map((i) => implementationDef(i.product).kind));
+  const implLabel = kinds.size > 1 ? 'Implementation or transformation' : kinds.has('transformation') ? 'Transformation' : 'Implementation';
   const impl = impls.find((i) => i.id === picked) || null;
   // Changing the client re-picks the implementation (but not on first open, which may be pre-filled).
   const clientSeen = useRef(false);
@@ -272,7 +276,7 @@ export function LogModal({ state }) {
       </div>
 
       ${impls.length > 0 && html`<div class="field">
-        <span class="field-label">Implementation</span>
+        <span class="field-label">${implLabel}</span>
         <div class="chips">
           ${impls.map((i) => {
             const def = implementationDef(i.product);

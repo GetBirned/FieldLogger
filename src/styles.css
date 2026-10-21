@@ -1557,3 +1557,7 @@ input::-webkit-calendar-picker-indicator { opacity: 0.55; cursor: pointer; }
 .welcome-card b { font-family: var(--font-display); font-size: 15px; font-weight: 650; color: var(--text); }
 .welcome-icon { width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; margin-bottom: 4px; color: var(--accent-text); background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent-border); }
 @media (max-width: 760px) { .welcome-grid { grid-template-columns: 1fr; } }
+
+/* Work without milestones yet (transformation tiers). */
+.cc-impl-open { grid-column: 2 / 4; justify-self: end; font-size: 11.5px; color: var(--muted); }
+.impl-no-milestones { margin: 0; padding: 2px 4px 2px 42px; font-size: 12.5px; color: var(--muted); }

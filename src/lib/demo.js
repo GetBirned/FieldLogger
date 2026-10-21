@@ -23,7 +23,7 @@ const CLIENTS = [
     ],
   },
   {
-    name: 'Summit Civil Constructors', code: 'SUMC', color: '#3b82f6', kantataProject: 'SCC - Schedule & Maintain Rollout', impls: [['schedule', 8], ['maintain', 5]],
+    name: 'Summit Civil Constructors', code: 'SUMC', color: '#3b82f6', kantataProject: 'SCC - Schedule & Maintain Rollout', impls: [['schedule', 8], ['maintain', 5], ['transformation-2', 0]],
     location: 'Denver, CO', erp: 'Spectrum', start: -61, golive: 12,
     notes: 'Field supervisors trained in two waves. Wave 2 scheduled after Thanksgiving.',
     contacts: [
@@ -46,7 +46,7 @@ const CLIENTS = [
     contacts: [{ name: 'Dale Hutchins', role: 'VP Construction', email: 'dhutchins@example.com', phone: '(918) 555-0131', poc: true }],
   },
   {
-    name: 'Cascade Earthworks', code: 'CASE', color: '#ec4899', kantataProject: 'CEW - B2W Suite', impls: [['estimate', 10, true], ['track', 10, true], ['employee', 10, true]],
+    name: 'Cascade Earthworks', code: 'CASE', color: '#ec4899', kantataProject: 'CEW - B2W Suite', impls: [['estimate', 10, true], ['track', 10, true], ['employee', 10, true], ['transformation-1', 0, true]],
     location: 'Tacoma, WA', erp: 'QuickBooks', start: -160, golive: -20, active: false,
     notes: 'Live since September. Handed off to support.',
     contacts: [{ name: 'Sam Whitaker', role: 'Project Controls', email: 'sam.w@example.com', phone: '(253) 555-0190', poc: true }],

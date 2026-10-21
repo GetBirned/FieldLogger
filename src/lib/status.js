@@ -33,6 +33,10 @@ export function buildStatusUpdate(client, data, now = new Date()) {
         lines.push(`${def.name}: complete${impl.completedAt ? ` (${fmtDateShort(new Date(impl.completedAt))})` : ''}`);
         continue;
       }
+      if (!p.total) {
+        lines.push(`${def.name}: in progress`);
+        continue;
+      }
       lines.push(`${def.name}: ${p.done} of ${p.total} milestones done`);
       const thisWeek = def.milestones.filter((m) => impl.done?.[m.id] && new Date(impl.done[m.id]).getTime() >= weekStart);
       if (thisWeek.length) lines.push(`  - Done this week: ${thisWeek.map((m) => `${m.name} (${fmtDateShort(new Date(impl.done[m.id]))})`).join(', ')}`);

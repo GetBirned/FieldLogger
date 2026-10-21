@@ -11,6 +11,7 @@ export const CHANGELOG = [
       { kind: 'new', text: 'Google Calendar: connect it in Settings → Calendar and meetings you haven’t logged show up as dashed suggestions. One click logs a meeting with the time, title and a best guess at the client and action filled in.' },
       { kind: 'new', text: 'Status update on any client page copies a ready-to-send summary: go-live, each implementation’s progress and next milestone, hours and the last week’s activity.' },
       { kind: 'new', text: 'Pick the real date a milestone was done: click its date on the client page.' },
+      { kind: 'new', text: 'Transformations: track Tier 1, 2 and 3 transformations per client alongside implementations. Mark each complete when it’s done; milestones for each tier will come in a later update.' },
       { kind: 'new', text: 'Telematics is now a built-in action type.' },
       { kind: 'improved', text: 'A fresh look: client cards in each client’s colors, richer calendar entries, a calmer day view, and a welcome tour of what’s new.' },
       { kind: 'improved', text: 'Your calendar’s secret address is stored encrypted for your Windows account, and meetings aren’t saved; only what you log is.' },
