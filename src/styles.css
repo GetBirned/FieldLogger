@@ -1449,12 +1449,18 @@ input::-webkit-calendar-picker-indicator { opacity: 0.55; cursor: pointer; }
 .impl-count { font-size: 12.5px; font-weight: 650; color: var(--text-2); font-variant-numeric: tabular-nums; }
 /* Two columns that read top-to-bottom, so the milestones stay in working order. */
 .milestones { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(var(--rows, 5), auto); grid-auto-flow: column; gap: 2px 12px; }
-.milestone { display: flex; align-items: center; gap: 10px; padding: 6px 6px; border-radius: 8px; text-align: left; font-size: 13px; color: var(--text-2); }
-.milestone:hover { background: var(--surface-3); }
-.milestone:hover .check { border-color: var(--ok); }
+.milestone { display: flex; align-items: center; gap: 6px; border-radius: 8px; font-size: 13px; color: var(--text-2); }
+.milestone-toggle { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 6px; border-radius: 8px; text-align: left; color: inherit; }
+.milestone-toggle:hover { background: var(--surface-3); }
+.milestone-toggle:hover .check { border-color: var(--ok); }
 .milestone.is-done .milestone-name { color: var(--muted); }
 .milestone-name { flex: 1; min-width: 0; }
-.milestone-date { font-size: 11.5px; color: var(--muted); flex: none; }
+/* Done date: looks like text, opens a date picker (the real input is invisible underneath). */
+.milestone-date { position: relative; flex: none; display: inline-flex; align-items: center; gap: 4px; padding: 3px 6px; border-radius: 6px; font-size: 11.5px; color: var(--muted); cursor: pointer; }
+.milestone-date .icon { opacity: 0; transition: opacity 0.15s; }
+.milestone-date:hover, .milestone-date:focus-visible { background: var(--surface-3); color: var(--text-2); }
+.milestone-date:hover .icon, .milestone-date:focus-visible .icon { opacity: 1; }
+.milestone-date-input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; }
 @media (max-width: 760px) { .milestones { grid-template-columns: 1fr; grid-template-rows: none; grid-auto-flow: row; } }
 
 /* Customer code tag (e.g. WARD) next to the name on the client page. */

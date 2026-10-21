@@ -4,6 +4,14 @@
 
 export const CHANGELOG = [
   {
+    version: '1.7.0',
+    date: '2026-10-21',
+    title: 'Pick milestone dates',
+    items: [
+      { kind: 'new', text: 'Click a done milestone’s date on the client page to pick the day it actually happened. Ticking a milestone still marks it done today in one click.' },
+    ],
+  },
+  {
     version: '1.6.1',
     date: '2026-10-15',
     title: 'Window always opens where you can see it',

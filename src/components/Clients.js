@@ -2,10 +2,10 @@
 import { html, useEffect, useMemo, useRef, useState } from '../lib/h.js';
 import {
   useSession, useUi, setUi, addClient, updateClient, deleteClient, saveContact, deleteContact, openLog, openEdit, confirmDialog, toast, copyText,
-  addImplementation, removeImplementation, toggleMilestone, setImplementationComplete, newImplementation,
+  addImplementation, removeImplementation, toggleMilestone, setMilestoneDate, setImplementationComplete, newImplementation,
 } from '../lib/store.js';
 import { ERP_LOGOS, ERP_SYSTEMS, IMPLEMENTATIONS, PALETTE, implementationDef, implementationProgress } from '../lib/defaults.js';
-import { dateKey, todayKey, parseKey, addDays, startOfWeek, fmtHours, fmtDateLong, fmtDateShort, relativeTime } from '../lib/time.js';
+import { dateKey, todayKey, parseKey, addDays, startOfWeek, combine, fmtHours, fmtDateLong, fmtDateShort, relativeTime } from '../lib/time.js';
 import { entryImplementation, entryMinutes, entryTimeText, renderLine, totalMinutes } from '../lib/notes.js';
 import { processLogo, chooseImage } from '../lib/image.js';
 import {
@@ -349,6 +349,18 @@ function ImplementationsCard({ client: c, entries }) {
   </div>`;
 }
 
+// A done milestone's date, shown as short text that opens a date picker when clicked.
+function MilestoneDate({ value, onChange }) {
+  const ref = useRef(null);
+  const open = () => { try { ref.current?.showPicker(); } catch { ref.current?.focus(); } };
+  return html`<span class="milestone-date" role="button" tabindex="0" data-tip="Change the date" onClick=${open} onKeyDown=${(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } }}>
+    <span>${fmtDateShort(new Date(value))}</span>
+    <${Icon} name="calendar" size=${12} />
+    <input ref=${ref} type="date" class="milestone-date-input" value=${dateKey(new Date(value))} max=${todayKey()}
+      onChange=${(e) => { if (e.currentTarget.value) onChange(combine(e.currentTarget.value, '12:00').toISOString()); }} />
+  </span>`;
+}
+
 function ImplementationPanel({ client: c, impl, minutes }) {
   const def = implementationDef(impl.product);
   const p = implementationProgress(impl);
@@ -393,11 +405,14 @@ function ImplementationPanel({ client: c, impl, minutes }) {
     ${open && html`<div class="milestones" style=${{ '--rows': Math.ceil(def.milestones.length / 2) }}>
       ${def.milestones.map((m) => {
         const at = impl.done?.[m.id];
-        return html`<button type="button" class=${cx('milestone', at && 'is-done')} onClick=${() => toggleMilestone(c.id, impl.id, m.id)}>
-          <span class=${cx('check', at && 'is-on')}><${Icon} name="check" size=${13} stroke=${3} /></span>
-          <span class="milestone-name">${m.name}</span>
-          ${at && html`<span class="milestone-date">${fmtDateShort(new Date(at))}</span>`}
-        </button>`;
+        return html`<div class=${cx('milestone', at && 'is-done')}>
+          <button type="button" class="milestone-toggle" onClick=${() => toggleMilestone(c.id, impl.id, m.id)}
+              data-tip=${at ? 'Mark not done' : 'Mark done today (then pick another date if needed)'}>
+            <span class=${cx('check', at && 'is-on')}><${Icon} name="check" size=${13} stroke=${3} /></span>
+            <span class="milestone-name">${m.name}</span>
+          </button>
+          ${at && html`<${MilestoneDate} value=${at} onChange=${(iso) => setMilestoneDate(c.id, impl.id, m.id, iso)} />`}
+        </div>`;
       })}
     </div>`}
   </section>`;

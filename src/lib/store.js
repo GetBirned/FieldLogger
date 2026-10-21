@@ -333,6 +333,11 @@ export function setMilestone(clientId, implId, milestoneId, at = now()) {
   patchImplementations(clientId, (list) => list.map((i) => (i.id === implId && !i.done?.[milestoneId] ? { ...i, done: { ...i.done, [milestoneId]: at } } : i)));
 }
 
+// Change the date a done milestone was completed (from the date picker on the client page).
+export function setMilestoneDate(clientId, implId, milestoneId, at) {
+  patchImplementations(clientId, (list) => list.map((i) => (i.id === implId && i.done?.[milestoneId] ? { ...i, done: { ...i.done, [milestoneId]: at } } : i)));
+}
+
 // Undo for setMilestone: only clears the milestone if it still carries that same date.
 export function clearMilestone(clientId, implId, milestoneId, at) {
   patchImplementations(clientId, (list) => list.map((i) => {
