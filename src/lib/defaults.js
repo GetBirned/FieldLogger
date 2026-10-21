@@ -4,7 +4,7 @@ export const APP_NAME = 'FieldLogger';
 // Bump DATA_VERSION whenever the shape of saved data changes, and add a MIGRATIONS step
 // that upgrades data from the version before. Steps run on load, after main.js has
 // snapshotted the data folder. Data from a newer FieldLogger opens read-only instead.
-export const DATA_VERSION = 4;
+export const DATA_VERSION = 5;
 
 const MIGRATIONS = {
   // 1.3.0 added implementations and customer codes to clients.
@@ -20,6 +20,15 @@ const MIGRATIONS = {
   // 1.8.0 adds Google Calendar suggestions: entries can carry the meeting's calendarKey, and
   // meetings you dismiss are remembered by key.
   4: (d) => ({ ...d, calendarDismissed: d.calendarDismissed || {} }),
+  // 1.9.0 adds the built-in Telematics action type (placed after Data Import Review).
+  5: (d) => {
+    const types = d.actionTypes || [];
+    if (!types.length || types.some((t) => t.id === 'telematics')) return d;
+    const telematics = { ...DEFAULT_ACTION_TYPES.find((t) => t.id === 'telematics'), archived: false };
+    const after = types.findIndex((t) => t.id === 'import-review');
+    const at = after >= 0 ? after + 1 : types.length;
+    return { ...d, actionTypes: [...types.slice(0, at), telematics, ...types.slice(at)] };
+  },
 };
 
 export const dataVersionOf = (raw) => Number(raw?.version) || 1;
@@ -103,6 +112,7 @@ export const DEFAULT_ACTION_TYPES = [
   { id: 'training', name: 'Training Session', icon: 'presentation', color: '#eab308', minutes: 90 },
   { id: 'config', name: 'Configuration', icon: 'settings-2', color: '#6366f1', minutes: 60 },
   { id: 'import-review', name: 'Data Import Review', icon: 'file-spreadsheet', color: '#14b8a6', minutes: 30 },
+  { id: 'telematics', name: 'Telematics', icon: 'truck', color: '#0ea5e9', minutes: 60 },
   { id: 'golive', name: 'Go-Live Support', icon: 'zap', color: '#84cc16', minutes: 60 },
   { id: 'internal', name: 'Internal Meeting', icon: 'users', color: '#64748b', minutes: 30 },
   { id: 'docs', name: 'Documentation', icon: 'file-text', color: '#a855f7', minutes: 30 },

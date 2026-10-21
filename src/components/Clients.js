@@ -8,6 +8,8 @@ import { ERP_LOGOS, ERP_SYSTEMS, IMPLEMENTATIONS, PALETTE, implementationDef, im
 import { dateKey, todayKey, parseKey, addDays, startOfWeek, combine, fmtHours, fmtDateLong, fmtDateShort, relativeTime } from '../lib/time.js';
 import { entryImplementation, entryMinutes, entryTimeText, renderLine, totalMinutes } from '../lib/notes.js';
 import { processLogo, chooseImage } from '../lib/image.js';
+import { buildStatusUpdate } from '../lib/status.js';
+import { bridge } from '../lib/bridge.js';
 import {
   Avatar, Button, ClientAvatar, ColorPicker, CopyButton, EmptyState, ErpLogo, Field, Icon, IconButton, ImageDrop, Menu, Modal, Segmented, Switch, TypeBadge, cx, usePasteImage,
 } from './ui.js';
@@ -152,7 +154,15 @@ function ClientCard({ client: c, stats, index }) {
 function ClientDetail({ client: c, data }) {
   const [editing, setEditing] = useState(false);
   const [contact, setContact] = useState(null);
+  const [statusText, setStatusText] = useState(null);
   const stats = useClientStats(data)[c.id];
+
+  // One click copies the status update; the toast offers a preview to read or tweak it first.
+  const copyStatus = async () => {
+    const text = buildStatusUpdate(c, data);
+    await bridge.clipboard.write(text);
+    toast(`Status update for ${c.name} copied`, { icon: 'copy-check', action: { label: 'Preview', run: () => setStatusText(text) } });
+  };
   const s = data.settings;
   const typeById = useMemo(() => Object.fromEntries(data.actionTypes.map((t) => [t.id, t])), [data.actionTypes]);
 
@@ -230,6 +240,7 @@ function ClientDetail({ client: c, data }) {
                 <${Icon} name="external-link" size=${16} /><span>Open engagement</span></a>`
             : html`<${Button} variant="ghost" icon="link" onClick=${() => setEditing(true)} data-tip="Paste the Salesforce DX engagement page">Add engagement link<//>`}
           <${Button} variant="primary" icon="plus" onClick=${() => openLog({ clientId: c.id })}>Log action<//>
+          <${Button} icon="clipboard-list" onClick=${copyStatus} data-tip="Copy a status update for this client">Status update<//>
           <${Button} icon="pencil" onClick=${() => setEditing(true)}>Edit<//>
           <${Menu} trigger=${({ toggle }) => html`<${IconButton} icon="ellipsis" label="More" onClick=${toggle} />`} items=${[
             { label: c.active ? 'Mark inactive' : 'Mark active', icon: c.active ? 'archive' : 'archive-restore', run: toggleActive },
@@ -315,6 +326,7 @@ function ClientDetail({ client: c, data }) {
     </div>
 
     ${editing && html`<${ClientForm} client=${c} onClose=${() => setEditing(false)} />`}
+    ${statusText !== null && html`<${StatusPreview} client=${c} text=${statusText} onClose=${() => setStatusText(null)} />`}
     ${contact && html`<${ContactForm} client=${c} contact=${contact.id ? contact : null} onClose=${() => setContact(null)} />`}
   </div>`;
 }
@@ -347,6 +359,17 @@ function ImplementationsCard({ client: c, entries }) {
           ${list.map((i) => html`<${ImplementationPanel} key=${i.id} client=${c} impl=${i} minutes=${minutesBy[i.id] || 0} />`)}
         </div>`}
   </div>`;
+}
+
+// The status update as editable text, for reading or tweaking before copying again.
+function StatusPreview({ client, text, onClose }) {
+  const [value, setValue] = useState(text);
+  return html`<${Modal} title="Status update" subtitle=${client.name} icon="clipboard-list" onClose=${onClose} width=${640}
+    footer=${html`<${Button} variant="ghost" onClick=${onClose}>Close<//>
+      <${Button} variant="primary" icon="copy" onClick=${() => { copyText(value, 'Status update copied'); onClose(); }}>Copy<//>`}>
+    <textarea class="input textarea status-text" rows="18" value=${value} onInput=${(e) => setValue(e.currentTarget.value)} spellcheck=${true}></textarea>
+    <p class="set-hint">Edits here are just for this copy. The update is rebuilt from the latest data each time.</p>
+  <//>`;
 }
 
 // A done milestone's date, shown as short text that opens a date picker when clicked.

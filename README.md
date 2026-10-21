@@ -117,6 +117,7 @@ installer to the folder in `fieldlogger.updateFolder` in `package.json` (or pass
 | One-click logging | **Quick log** buttons in the calendar side panel |
 | Log your meetings | Connect Google Calendar in **Settings → Calendar**, then click a dashed meeting on the calendar to log it |
 | Copy notes | **Notes**: copy one line, a whole project, or the whole day |
+| Send a client status update | **Status update** on the client page copies a summary (go-live, implementation progress, next milestones, hours, recent activity); **Preview** in the confirmation lets you tweak it |
 | Track what's been entered | Tick the checkbox per line, or leave **Check off on copy** on |
 | Clients, POCs, notes | **Clients**: set a customer code (like WARD) and ERP system, add contacts (star one as POC), write notes, mark active/inactive |
 | Implementations | Pick Estimate, Track, Schedule, Maintain and/or Field Employee for a client, tick off each one's milestones on the client page (click a milestone's date to change it), and **Mark complete** when it's done |

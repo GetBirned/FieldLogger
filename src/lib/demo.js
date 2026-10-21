@@ -65,6 +65,7 @@ const NOTES = {
   training: ['Admin training session', 'Field supervisor training wave 1'],
   config: ['Configured approval workflows', 'Set up job templates', 'Mapped pay classes'],
   'import-review': ['Reviewed import file before load', 'Validated job cost mapping'],
+  telematics: ['Connected the telematics provider feed', 'Mapped equipment to telematics units', 'Checked hour meter readings coming through'],
   golive: ['Go-live hypercare - field questions'],
   internal: ['Team sync', 'Implementation standup'],
   docs: ['Updated project notes and decisions log', 'Wrote configuration summary'],

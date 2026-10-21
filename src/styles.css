@@ -1536,3 +1536,6 @@ input::-webkit-calendar-picker-indicator { opacity: 0.55; cursor: pointer; }
 .calsync-row { display: flex; gap: 8px; }
 .calsync-row .input { flex: 1; min-width: 0; }
 .calsync .set-hint .icon { vertical-align: -2px; }
+
+/* Client status update preview. */
+.status-text { width: 100%; font-family: var(--font-mono); font-size: 12.5px; line-height: 1.55; white-space: pre-wrap; }

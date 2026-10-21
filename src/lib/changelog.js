@@ -4,6 +4,15 @@
 
 export const CHANGELOG = [
   {
+    version: '1.9.0',
+    date: '2026-10-21',
+    title: 'Client status updates and Telematics',
+    items: [
+      { kind: 'new', text: 'Status update on a client page copies a ready-to-paste summary: go-live, each implementation’s progress, milestones done this week and what’s next, hours, and the last week’s activity. Preview it to tweak before sending.' },
+      { kind: 'new', text: 'Telematics is now a built-in action type.' },
+    ],
+  },
+  {
     version: '1.8.0',
     date: '2026-10-21',
     title: 'Google Calendar meetings',
