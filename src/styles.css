@@ -1513,3 +1513,26 @@ input::-webkit-calendar-picker-indicator { opacity: 0.55; cursor: pointer; }
 .update-status.is-ok > .icon { color: var(--ok); }
 .update-status.is-accent > .icon { color: var(--accent-text); }
 .update-status.is-warn > .icon { color: var(--warn); }
+
+/* Google Calendar: meeting suggestions on the grid, the side-panel list, and Settings. */
+.ev-meeting { position: absolute; display: flex; flex-direction: column; gap: 2px; padding: 4px 6px; border-radius: 8px; border: 1.5px dashed color-mix(in oklab, var(--ev) 70%, transparent); background: color-mix(in oklab, var(--ev) 7%, var(--surface)); color: var(--text-2); font-size: 12px; text-align: left; cursor: pointer; overflow: hidden; z-index: 1; }
+.ev-meeting:hover { background: color-mix(in oklab, var(--ev) 14%, var(--surface)); border-style: solid; }
+.ev-meeting .ev-row { display: flex; align-items: center; gap: 5px; min-width: 0; }
+.ev-meeting .ev-icon { flex: none; color: color-mix(in oklab, var(--ev) 80%, var(--text)); }
+.ev-meeting .ev-title { flex: 1; min-width: 0; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text); }
+.ev-meeting .ev-time { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ev-dismiss { flex: none; display: grid; place-items: center; width: 18px; height: 18px; border-radius: 5px; color: var(--muted); opacity: 0; }
+.ev-meeting:hover .ev-dismiss, .ev-dismiss:focus-visible { opacity: 1; }
+.ev-dismiss:hover { background: var(--surface-3); color: var(--text); }
+.meeting-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.meeting-list li { display: flex; align-items: center; gap: 4px; }
+.meeting-item { flex: 1; min-width: 0; display: grid; grid-template-columns: auto 1fr; column-gap: 8px; padding: 6px 8px; border-radius: 8px; text-align: left; font-size: 12.5px; }
+.meeting-item:hover { background: var(--surface-3); }
+.meeting-time { color: var(--muted); font-variant-numeric: tabular-nums; }
+.meeting-title { font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.meeting-client { grid-column: 2; font-size: 11.5px; color: var(--muted); }
+.calsync { display: flex; flex-direction: column; gap: 10px; }
+.calsync-steps { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--text-2); }
+.calsync-row { display: flex; gap: 8px; }
+.calsync-row .input { flex: 1; min-width: 0; }
+.calsync .set-hint .icon { vertical-align: -2px; }

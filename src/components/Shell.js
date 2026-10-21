@@ -13,6 +13,7 @@ import { NotesView } from './Notes.js';
 import { SettingsView } from './Settings.js';
 import { LogModal } from './LogModal.js';
 import { UpdateBanner, UpdateDialog, useUpdateChecks } from './Updates.js';
+import { useCalendarSync } from './CalendarSync.js';
 
 const NAV = [
   { id: 'calendar', label: 'Calendar', icon: 'calendar-days', key: '1' },
@@ -25,6 +26,7 @@ export function Shell() {
   const { profile, data, readOnly } = useSession();
   const u = useUi();
   useUpdateChecks();
+  useCalendarSync();
   const collapsed = data.settings.sidebarCollapsed;
 
   return html`<div class=${cx('shell', collapsed && 'is-collapsed', isElectron && 'is-electron')}>

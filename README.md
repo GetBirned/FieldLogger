@@ -20,7 +20,8 @@
 10:00-11:30 AM: Template Walkthrough - Bid item templates with estimators
 ```
 
-Everything stays on your computer. There's no server, no cloud and no sign-up.
+Everything stays on your computer. There's no server, no cloud and no sign-up. (The one optional exception is reading your
+Google Calendar, below.)
 
 ## Contents
 
@@ -45,6 +46,15 @@ one in progress. Actions that count toward a milestone (Database Population → 
 *System Walkthrough Completed*, and so on) offer to tick that milestone as you log, dated the day of the work.
 
 <p align="center"><img src="docs/screenshots/log-action.png" alt="Log Action dialog with the implementation picker and a 'Mark Data Populated done' toggle" width="820"></p>
+
+### Your meetings, ready to log
+
+Connect your Google Calendar in **Settings → Calendar** by pasting its *secret address in iCal format*. Meetings you
+haven't logged appear on the FieldLogger calendar as dashed suggestions, and today's are listed under **To log from your
+calendar**. Click one and Log Action opens with the time and title filled in, plus a best guess at the client (from the
+meeting title, the client's customer code or attendee email domains) and the action; check it and log it, or press × to
+skip it. Declined, cancelled and all-day items are left out. The address is stored encrypted for your Windows account,
+FieldLogger only reads titles, times, locations and attendee emails, and meetings themselves aren't saved.
 
 ### Copy-ready notes
 
@@ -105,10 +115,11 @@ installer to the folder in `fieldlogger.updateFolder` in `package.json` (or pass
 | Log a past time range (2-3 PM) | Choose **Time range** in Log Action, or click and drag on the calendar |
 | Time a call while it happens | Choose **Start timer**. It runs in the top bar; hit stop when you're done |
 | One-click logging | **Quick log** buttons in the calendar side panel |
+| Log your meetings | Connect Google Calendar in **Settings → Calendar**, then click a dashed meeting on the calendar to log it |
 | Copy notes | **Notes**: copy one line, a whole project, or the whole day |
 | Track what's been entered | Tick the checkbox per line, or leave **Check off on copy** on |
 | Clients, POCs, notes | **Clients**: set a customer code (like WARD) and ERP system, add contacts (star one as POC), write notes, mark active/inactive |
-| Implementations | Pick Estimate, Track, Schedule, Maintain and/or Field Employee for a client, tick off each one's milestones on the client page, and **Mark complete** when it's done |
+| Implementations | Pick Estimate, Track, Schedule, Maintain and/or Field Employee for a client, tick off each one's milestones on the client page (click a milestone's date to change it), and **Mark complete** when it's done |
 | Milestones from logged work | Link an action type to a milestone in **Settings → Action types**; logging it against an implementation offers to tick that milestone |
 | Client logos | Click (or drop an image on) the client's tile, or paste one with `Ctrl+V` in Edit client. The logo then shows in Log Action, on the calendar and in Notes |
 | Engagement link | Paste the client's Salesforce DX engagement URL in **Edit client** to get an **Open engagement** button on the client page and in Notes |
@@ -159,6 +170,7 @@ npm run build                         # build dist\FieldLogger-Setup-<version>.e
 | Path | What it is |
 | --- | --- |
 | `main.js` | Electron main process: window, file storage, backups, updates, IPC |
+| `calendar.js` | Google Calendar sync: checks the secret iCal address, fetches it and expands meetings (uses `ical.js`) |
 | `preload.js` | The small API the UI is allowed to call |
 | `src/app.js` | UI entry: theme engine, shortcuts, tooltips |
 | `src/components/` | Calendar, Log Action, Clients, Notes, Settings, Backups, Updates, launch screen |

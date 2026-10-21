@@ -29,6 +29,7 @@ export const ui = createStore({
   update: null, // last update check: { status, version, notes, error, checking, checkedAt }
   updateDismissed: null, // version the user said "Later" to this session
   updateOpen: false, // the "new version" dialog
+  calendar: null, // Google Calendar: { status, events, syncing } (meetings live in memory only)
   page: 'calendar',
   calView: 'day',
   date: todayKey(),
@@ -137,6 +138,7 @@ export async function reloadData() {
 export async function lock() {
   await flush();
   session.set({ profile: null, data: null, readOnly: false });
+  setUi({ calendar: null });
 }
 
 // Switching forgets the last profile, so the launch screen shows the picker.
@@ -144,6 +146,7 @@ export async function signOut() {
   await flush();
   await bridge.profiles.forget();
   session.set({ profile: null, data: null, readOnly: false });
+  setUi({ calendar: null });
 }
 
 export async function updateProfile(patch) {
@@ -159,6 +162,53 @@ export async function setProfilePin(pin) {
   session.set((s) => ({ ...s, profile: next }));
   return next;
 }
+
+// ----------------------------------------------------------------------- calendar
+// Meetings from the connected Google Calendar, from 30 days back to 45 days ahead.
+
+const CAL_BACK_DAYS = 30;
+const CAL_AHEAD_DAYS = 45;
+const setCalendar = (patch) => setUi((s) => ({ calendar: { ...(s.calendar || {}), ...patch } }));
+
+export async function syncCalendar() {
+  const { profile } = session.get();
+  if (!profile) return;
+  setCalendar({ syncing: true });
+  const now = Date.now();
+  const from = new Date(now - CAL_BACK_DAYS * 86400000).toISOString();
+  const to = new Date(now + CAL_AHEAD_DAYS * 86400000).toISOString();
+  try {
+    const { status, events } = await bridge.calendar.events(profile.id, from, to);
+    // On an error keep showing the last meetings we had.
+    setCalendar({ status, syncing: false, ...(events ? { events } : {}) });
+  } catch (err) {
+    setCalendar({ syncing: false, status: { ...(ui.get().calendar?.status || {}), lastError: err.message || String(err) } });
+  }
+}
+
+export async function loadCalendarStatus() {
+  const { profile } = session.get();
+  if (!profile) return null;
+  const status = await bridge.calendar.status(profile.id);
+  setCalendar({ status });
+  return status;
+}
+
+export async function connectCalendar(url) {
+  const { profile } = session.get();
+  const status = await bridge.calendar.connect(profile.id, url);
+  setCalendar({ status, events: [] });
+  await syncCalendar();
+  return status;
+}
+
+export async function disconnectCalendar() {
+  const { profile } = session.get();
+  const status = await bridge.calendar.disconnect(profile.id);
+  setCalendar({ status, events: [] });
+}
+
+export const dismissMeeting = (key) => updateData((d) => ({ ...d, calendarDismissed: { ...(d.calendarDismissed || {}), [key]: true } }));
 
 // ------------------------------------------------------------------------ updates
 

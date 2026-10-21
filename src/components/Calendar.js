@@ -1,7 +1,8 @@
 // Calendar dashboard: day / week time grid, month overview and a side panel
 // with a mini calendar, period stats and quick-log buttons.
 import { html, useEffect, useLayoutEffect, useMemo, useRef, useState } from '../lib/h.js';
-import { useSession, useUi, setUi, openLog, openEdit, nav } from '../lib/store.js';
+import { useSession, useUi, setUi, openLog, openEdit, nav, dismissMeeting } from '../lib/store.js';
+import { pendingMeetings, meetingPrefill, guessClient } from '../lib/meetings.js';
 import {
   dateKey, todayKey, parseKey, addDays, addMonths, startOfMonth, weekDays, monthGrid, minutesOfDay,
   fmtTime, fmtRange, fmtHourLabel, fmtDuration, fmtHours, fmtDateFull, fmtDateLong, fmtWeekRange, fmtMonthYear, fmtWeekday,
@@ -27,6 +28,8 @@ export function CalendarView() {
 
   const typeById = useMemo(() => Object.fromEntries(data.actionTypes.map((t) => [t.id, t])), [data.actionTypes]);
   const clientById = useMemo(() => Object.fromEntries(data.clients.map((c) => [c.id, c])), [data.clients]);
+  // Google Calendar meetings not logged or dismissed yet, shown as suggestions.
+  const meetings = useMemo(() => pendingMeetings(u.calendar?.events, data), [u.calendar?.events, data.entries, data.calendarDismissed]);
   const days = view === 'day' ? [date] : view === 'week' ? weekDays(date, s.weekStart, s.showWeekends) : null;
 
   const step = (dir) => {
@@ -76,9 +79,9 @@ export function CalendarView() {
       </div>
       ${view === 'month'
         ? html`<${MonthView} date=${date} data=${data} typeById=${typeById} clientById=${clientById} />`
-        : html`<${TimeGrid} days=${days} view=${view} data=${data} typeById=${typeById} clientById=${clientById} />`}
+        : html`<${TimeGrid} days=${days} view=${view} data=${data} typeById=${typeById} clientById=${clientById} meetings=${meetings} />`}
     </section>
-    <${SidePanel} view=${view} date=${date} data=${data} typeById=${typeById} clientById=${clientById} />
+    <${SidePanel} view=${view} date=${date} data=${data} typeById=${typeById} clientById=${clientById} meetings=${meetings} />
   </div>`;
 }
 
@@ -122,7 +125,7 @@ function useNow(ms = 30000) {
   return now;
 }
 
-function TimeGrid({ days, view, data, typeById, clientById }) {
+function TimeGrid({ days, view, data, typeById, clientById, meetings = [] }) {
   const s = data.settings;
   const hourH = HOUR_H[s.density] || HOUR_H.comfortable;
   const keys = days.map(dateKey);
@@ -141,6 +144,15 @@ function TimeGrid({ days, view, data, typeById, clientById }) {
     return map;
   }, [data.entries, keySig]);
 
+  const meetingsByDay = useMemo(() => {
+    const map = Object.fromEntries(keys.map((k) => [k, []]));
+    for (const m of meetings) {
+      const k = dateKey(new Date(m.start));
+      if (map[k]) map[k].push(m);
+    }
+    return map;
+  }, [meetings, keySig]);
+
   // Grow the visible hours to fit anything logged outside the normal workday.
   let minH = Math.max(0, Math.min(23, Number(s.dayStart)));
   let maxH = Math.min(24, Math.max(minH + 1, Number(s.dayEnd)));
@@ -149,6 +161,11 @@ function TimeGrid({ days, view, data, typeById, clientById }) {
       const st = new Date(e.start);
       minH = Math.min(minH, st.getHours());
       const endMin = e.end && dateKey(new Date(e.end)) === k ? minutesOfDay(new Date(e.end)) : minutesOfDay(st) + 30;
+      maxH = Math.max(maxH, Math.min(24, Math.ceil(endMin / 60)));
+    }
+    for (const m of meetingsByDay[k]) {
+      minH = Math.min(minH, new Date(m.start).getHours());
+      const endMin = dateKey(new Date(m.end)) === k ? minutesOfDay(new Date(m.end)) : 24 * 60;
       maxH = Math.max(maxH, Math.min(24, Math.ceil(endMin / 60)));
     }
   }
@@ -215,7 +232,7 @@ function TimeGrid({ days, view, data, typeById, clientById }) {
 
   const multi = days.length > 1;
   const cols = `var(--gutter) repeat(${days.length}, minmax(0, 1fr))`;
-  const anyEntries = keys.some((k) => byDay[k].length);
+  const anyEntries = keys.some((k) => byDay[k].length || meetingsByDay[k].length);
 
   return html`<div class=${cx('tg', multi && 'tg-multi')} style=${{ '--hour-h': `${hourH}px` }}>
     ${multi && html`<div class="tg-head" style=${{ gridTemplateColumns: cols }}>
@@ -248,11 +265,17 @@ function TimeGrid({ days, view, data, typeById, clientById }) {
             const minPx = instant ? INSTANT_PX : MIN_RANGE_PX;
             en = Math.max(en, st + (minPx / hourH) * 60);
             return { s: st, e: en, entry: e, instant };
-          }));
+          }).concat(meetingsByDay[k].map((m) => {
+            const st = minutesOfDay(new Date(m.start));
+            const en = dateKey(new Date(m.end)) === k ? minutesOfDay(new Date(m.end)) : 24 * 60;
+            return { s: st, e: Math.max(en, st + (MIN_RANGE_PX / hourH) * 60), meeting: m };
+          })));
           return html`<div class=${cx('tg-col', k === today && 'is-today', [0, 6].includes(d.getDay()) && 'is-weekend')}
               onPointerDown=${(ev) => startDrag(ev, k)} style=${{ height: `${height}px` }}>
-            ${items.map((it) => html`<${EventBlock} key=${it.entry.id} item=${it} top=${yOf(it.s)} height=${((it.e - it.s) / 60) * hourH}
-              data=${data} typeById=${typeById} clientById=${clientById} narrow=${multi} />`)}
+            ${items.map((it) => (it.meeting
+              ? html`<${MeetingBlock} key=${it.meeting.key} item=${it} top=${yOf(it.s)} height=${((it.e - it.s) / 60) * hourH} data=${data} narrow=${multi} />`
+              : html`<${EventBlock} key=${it.entry.id} item=${it} top=${yOf(it.s)} height=${((it.e - it.s) / 60) * hourH}
+                data=${data} typeById=${typeById} clientById=${clientById} narrow=${multi} />`))}
             ${drag && drag.key === k && html`<div class="tg-ghost" style=${{ top: `${yOf(drag.a)}px`, height: `${((drag.b - drag.a) / 60) * hourH}px` }}>
               <span>${fmtRange(parseKeyMin(k, drag.a), parseKeyMin(k, drag.b), s.hour12)}</span>
               <span class="tg-ghost-dur">${fmtDuration(drag.b - drag.a)}</span>
@@ -324,6 +347,34 @@ function EventBlock({ item, top, height, data, typeById, clientById, narrow }) {
   </button>`;
 }
 
+// A Google Calendar meeting not logged yet: dashed, click to log it, × to dismiss.
+function MeetingBlock({ item, top, height, data, narrow }) {
+  const m = item.meeting;
+  const s = data.settings;
+  const client = guessClient(m, data.clients);
+  const timeText = fmtRange(m.start, m.end, s.hour12);
+  const style = {
+    top: `${top}px`,
+    height: `${height}px`,
+    left: `calc(${(item.col / item.cols) * 100}% + 3px)`,
+    width: `calc(${100 / item.cols}% - 6px)`,
+    '--ev': client?.color || 'var(--accent-lift)',
+  };
+  const compact = height < 46;
+  return html`<div class=${cx('ev ev-meeting', compact && 'ev-compact')} style=${style} role="button" tabindex="0"
+      title=${`From your calendar · ${timeText}\n${m.title}${m.location ? `\n${m.location}` : ''}\nClick to log it`}
+      onClick=${() => openLog(meetingPrefill(m, data))} onKeyDown=${(e) => { if (e.key === 'Enter') openLog(meetingPrefill(m, data)); }}
+      onPointerDown=${(ev) => ev.stopPropagation()}>
+    <div class="ev-row">
+      <${Icon} name="calendar-plus" size=${13} class="ev-icon" />
+      <span class="ev-title">${m.title}</span>
+      <button type="button" class="ev-dismiss" aria-label="Dismiss" data-tip="Don't log this meeting"
+        onClick=${(e) => { e.stopPropagation(); dismissMeeting(m.key); }}><${Icon} name="x" size=${12} /></button>
+    </div>
+    ${!compact && html`<div class="ev-time">${narrow ? fmtTime(m.start, s.hour12) : timeText}${client ? ` · ${client.name}` : ''}</div>`}
+  </div>`;
+}
+
 function MonthView({ date, data, typeById, clientById }) {
   const s = data.settings;
   const u = useUi();
@@ -366,7 +417,7 @@ function MonthView({ date, data, typeById, clientById }) {
   </div>`;
 }
 
-function SidePanel({ view, date, data, typeById, clientById }) {
+function SidePanel({ view, date, data, typeById, clientById, meetings = [] }) {
   const s = data.settings;
   const u = useUi();
   const key = dateKey(date);
@@ -399,6 +450,12 @@ function SidePanel({ view, date, data, typeById, clientById }) {
       .sort((a, b) => b.mins - a.mins);
   }, [entries, clientById]);
 
+  // Meetings on the selected day (or today in week/month view) that haven't been logged.
+  const toLog = useMemo(() => {
+    const day = view === 'day' ? key : today;
+    return meetings.filter((m) => dateKey(new Date(m.start)) === day && new Date(m.start) <= new Date());
+  }, [meetings, view, key, today]);
+
   const quickTypes = data.actionTypes.filter((t) => !t.archived).slice(0, 8);
   const quickPrefill = (typeId) => (key === today ? { typeId } : { typeId, dateKey: key });
 
@@ -426,6 +483,23 @@ function SidePanel({ view, date, data, typeById, clientById }) {
       ${!entries.length && html`<p class="side-empty">No time logged ${view === 'day' ? 'on this day' : `this ${view}`} yet.</p>`}
       <${Button} variant="primary" icon="sparkles" class="w-full" onClick=${() => nav('notes', { date: u.date })}>Generate notes<//>
     </div>
+
+    ${toLog.length > 0 && html`<div class="card side-card">
+      <div class="side-head"><span class="eyebrow">To log from your calendar</span><span class="side-count">${toLog.length}</span></div>
+      <ul class="meeting-list">
+        ${toLog.slice(0, 6).map((m) => {
+          const client = guessClient(m, data.clients);
+          return html`<li>
+            <button type="button" class="meeting-item" onClick=${() => openLog(meetingPrefill(m, data))} data-tip="Log this meeting">
+              <span class="meeting-time">${fmtTime(m.start, s.hour12)}</span>
+              <span class="meeting-title">${m.title}</span>
+              ${client && html`<span class="meeting-client">${client.name}</span>`}
+            </button>
+            <${IconButton} icon="x" label="Don't log this meeting" size=${14} onClick=${() => dismissMeeting(m.key)} />
+          </li>`;
+        })}
+      </ul>
+    </div>`}
 
     <div class="card side-card">
       <div class="side-head"><span class="eyebrow">Quick log</span><span class="side-count">${key === today ? 'stamped now' : fmtDateLong(date)}</span></div>

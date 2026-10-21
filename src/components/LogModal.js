@@ -60,7 +60,7 @@ export function LogModal({ state }) {
       startT: minutesToInput(startMin),
       endT: minutesToInput(endMin),
       minutes: type?.minutes ?? 0,
-      notes: '',
+      notes: pre.notes || '',
       entered: false,
       implementationId: pre.implementationId,
     };
@@ -184,6 +184,8 @@ export function LogModal({ state }) {
 
     const d = draft();
     const fields = { typeId, clientId: clientId || null, implementationId: impl?.id || null, notes: notes.trim(), ...d };
+    // A meeting logged from Google Calendar remembers which one, so its suggestion goes away.
+    if (!editing && pre.calendarKey) fields.calendarKey = pre.calendarKey;
     if (willMark) setMilestone(client.id, impl.id, msId, d.start);
     const marked = willMark ? ` · ${milestoneName(msId)} ✓` : '';
     if (editing) {
@@ -241,7 +243,7 @@ export function LogModal({ state }) {
       <span>${editing ? 'Save changes' : mode === 'timer' ? 'Start timer' : 'Log it'}</span>
     </button>`;
 
-  return html`<${Modal} title=${editing ? 'Edit entry' : 'Log Action'} subtitle=${editing ? fmtDateLong(existing.start) : 'What did you just do?'}
+  return html`<${Modal} title=${editing ? 'Edit entry' : 'Log Action'} subtitle=${editing ? fmtDateLong(existing.start) : pre.calendarKey ? 'From your Google Calendar. Check the client and action, then log it.' : 'What did you just do?'}
       icon=${editing ? 'square-pen' : 'plus'} onClose=${closeLog} width=${960} class="log-modal" footer=${footer}
       initialFocus=${init.typeId ? 'textarea' : '.type-tile'}>
     <div class="log-form" onKeyDown=${onKeyDown}>

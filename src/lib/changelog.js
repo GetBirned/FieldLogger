@@ -4,6 +4,17 @@
 
 export const CHANGELOG = [
   {
+    version: '1.8.0',
+    date: '2026-10-21',
+    title: 'Google Calendar meetings',
+    items: [
+      { kind: 'new', text: 'Connect your Google Calendar in Settings → Calendar. Meetings you haven’t logged show on the FieldLogger calendar as dashed suggestions.' },
+      { kind: 'new', text: 'Click a meeting to log it with the time and title filled in, plus a best guess at the client (from the title, customer code or attendee emails) and the action. Or × to skip it.' },
+      { kind: 'new', text: '“To log from your calendar” in the side panel lists today’s meetings that still need logging.' },
+      { kind: 'improved', text: 'Your calendar’s secret address is stored encrypted for your Windows account, and meetings aren’t saved; only what you log is.' },
+    ],
+  },
+  {
     version: '1.7.0',
     date: '2026-10-21',
     title: 'Pick milestone dates',

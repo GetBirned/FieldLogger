@@ -4,7 +4,7 @@ export const APP_NAME = 'FieldLogger';
 // Bump DATA_VERSION whenever the shape of saved data changes, and add a MIGRATIONS step
 // that upgrades data from the version before. Steps run on load, after main.js has
 // snapshotted the data folder. Data from a newer FieldLogger opens read-only instead.
-export const DATA_VERSION = 3;
+export const DATA_VERSION = 4;
 
 const MIGRATIONS = {
   // 1.3.0 added implementations and customer codes to clients.
@@ -17,6 +17,9 @@ const MIGRATIONS = {
       return def?.milestone && !('milestone' in t) ? { ...t, milestone: def.milestone } : t;
     }),
   }),
+  // 1.8.0 adds Google Calendar suggestions: entries can carry the meeting's calendarKey, and
+  // meetings you dismiss are remembered by key.
+  4: (d) => ({ ...d, calendarDismissed: d.calendarDismissed || {} }),
 };
 
 export const dataVersionOf = (raw) => Number(raw?.version) || 1;
@@ -215,6 +218,7 @@ export function freshData(profile) {
     clients: [],
     entries: [],
     timer: null,
+    calendarDismissed: {},
   };
 }
 
@@ -234,6 +238,7 @@ export function normalizeData(raw, profile) {
     clients: Array.isArray(raw.clients) ? raw.clients.map((c) => ({ contacts: [], notes: '', active: true, implementations: [], ...c })) : [],
     entries: Array.isArray(raw.entries) ? raw.entries.filter((e) => e && e.start) : [],
     timer: raw.timer && raw.timer.start ? raw.timer : null,
+    calendarDismissed: raw.calendarDismissed && typeof raw.calendarDismissed === 'object' ? raw.calendarDismissed : {},
   };
 }
 

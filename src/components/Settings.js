@@ -14,6 +14,7 @@ import { Avatar, Button, ColorPicker, Field, Icon, IconButton, ImageDrop, Kbd, M
 import { LogoMark, Wordmark } from './Logo.js';
 import { BackupList } from './Backups.js';
 import { UpdateSettings } from './Updates.js';
+import { CalendarSyncSettings } from './CalendarSync.js';
 
 const TABS = [
   { id: 'appearance', label: 'Appearance', icon: 'palette' },
@@ -310,7 +311,10 @@ function NoteFormat({ data }) {
 
 function CalendarSettings({ s }) {
   const hours = Array.from({ length: 25 }, (_, h) => h);
-  return html`<${Section} title="Calendar" desc="Your working hours and how weeks are laid out.">
+  return html`<${Section} title="Google Calendar" desc="Show your meetings on the FieldLogger calendar so you can log them in a click.">
+    <${CalendarSyncSettings} />
+  <//>
+  <${Section} title="Calendar" desc="Your working hours and how weeks are laid out.">
     <${Row} label="Workday starts" hint="The grid grows automatically if you log outside these hours.">
       <select class="input select-sm" value=${s.dayStart} onChange=${(e) => setSettings({ dayStart: Math.min(Number(e.currentTarget.value), s.dayEnd - 1) })}>
         ${hours.slice(0, 24).map((h) => html`<option value=${h}>${fmtHourLabel(h, s.hour12)}</option>`)}

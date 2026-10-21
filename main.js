@@ -1,12 +1,13 @@
 // FieldLogger - Electron main process.
 // Owns the window, the on-disk data store and everything the renderer is not
 // allowed to touch directly (file system, dialogs, clipboard, shell).
-const { app, BrowserWindow, ipcMain, nativeTheme, shell, dialog, clipboard, Menu, screen } = require('electron');
+const { app, BrowserWindow, ipcMain, nativeTheme, shell, dialog, clipboard, Menu, screen, safeStorage } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const crypto = require('crypto');
 const os = require('os');
 const { spawn } = require('child_process');
+const calendar = require('./calendar');
 
 const APP_NAME = 'FieldLogger';
 // The data folder name is pinned separately from the product name so a future
@@ -586,6 +587,62 @@ ipcMain.handle('updates:install', async () => {
   return 'installing';
 });
 
+// -------------------------------------------------------------------- calendar
+// Each profile can connect one Google Calendar by its secret iCal address. The address is a
+// password-like secret, so it's kept encrypted with Windows' per-user protection (DPAPI via
+// safeStorage) and never sent to the page. Meetings are fetched on request and not stored.
+
+const CALENDAR_FILE = path.join(app.getPath('userData'), 'calendar.json');
+
+function calendarRecord(profileId) {
+  return readJson(CALENDAR_FILE, {})[safeId(profileId)] || null;
+}
+function saveCalendarRecord(profileId, record) {
+  const all = readJson(CALENDAR_FILE, {});
+  if (record) all[safeId(profileId)] = record;
+  else delete all[safeId(profileId)];
+  writeJsonAtomic(CALENDAR_FILE, all);
+}
+function calendarAddress(record) {
+  return safeStorage.decryptString(Buffer.from(record.secret, 'base64'));
+}
+const calendarStatus = (record) => (record
+  ? { connected: true, owner: record.owner, connectedAt: record.connectedAt, lastSync: record.lastSync || null, lastError: record.lastError || null }
+  : { connected: false });
+
+ipcMain.handle('calendar:status', (_e, profileId) => calendarStatus(calendarRecord(profileId)));
+
+// Checks the address, fetches it once to be sure it works, then stores it encrypted.
+ipcMain.handle('calendar:connect', async (_e, profileId, url) => {
+  const { url: address, owner } = calendar.checkAddress(url);
+  if (!safeStorage.isEncryptionAvailable()) throw new Error("Windows can't protect the address on this computer, so it wasn't saved.");
+  if (!process.env.FIELDLOGGER_SELFTEST) calendar.occurrences(await calendar.fetchCalendar(address), new Date(), new Date());
+  const record = { secret: safeStorage.encryptString(address).toString('base64'), owner, connectedAt: new Date().toISOString(), lastSync: null, lastError: null };
+  saveCalendarRecord(profileId, record);
+  return calendarStatus(record);
+});
+
+ipcMain.handle('calendar:disconnect', (_e, profileId) => {
+  saveCalendarRecord(profileId, null);
+  return { connected: false };
+});
+
+// Meetings between two ISO dates. Errors are recorded on the status so Settings can show them.
+ipcMain.handle('calendar:events', async (_e, profileId, fromIso, toIso) => {
+  const record = calendarRecord(profileId);
+  if (!record) return { status: { connected: false }, events: [] };
+  try {
+    const events = calendar.occurrences(await calendar.fetchCalendar(calendarAddress(record)), new Date(fromIso), new Date(toIso), record.owner);
+    const next = { ...record, lastSync: new Date().toISOString(), lastError: null };
+    saveCalendarRecord(profileId, next);
+    return { status: calendarStatus(next), events };
+  } catch (err) {
+    const next = { ...record, lastError: err.message };
+    saveCalendarRecord(profileId, next);
+    return { status: calendarStatus(next), events: null };
+  }
+});
+
 // ------------------------------------------------------------------------- app
 
 ipcMain.handle('app:info', () => ({
@@ -802,6 +859,15 @@ function runSelfTest(win) {
       out.updateOlderIgnored = (await api.updates.check()).status === 'current';
       await api.updates.setFolder('');
       out.updateFolderCleared = (await api.updates.config()).custom === false;
+      // Google Calendar: address checked and stored encrypted (no network in the self-test).
+      const calUrl = 'https://calendar.google.com/calendar/ical/self%40example.com/private-0123456789abcdef/basic.ics';
+      out.calendarBadAddressRefused = await api.calendar.connect('pcaltest', 'https://example.com/cal.ics').then(() => false, () => true);
+      const cal = await api.calendar.connect('pcaltest', calUrl);
+      out.calendarConnected = cal.connected === true && cal.owner === 'self@example.com';
+      out.calendarStatus = (await api.calendar.status('pcaltest')).connected === true;
+      await api.calendar.disconnect('pcaltest');
+      out.calendarDisconnected = (await api.calendar.status('pcaltest')).connected === false;
+      await api.calendar.connect('pcaltest', calUrl);
       return out;
     })()`;
     try {
@@ -821,6 +887,11 @@ function runSelfTest(win) {
         { version: 1, profileId: 'pcorrupt01', settings: {}, actionTypes: [], clients: [{ id: 'c1', name: 'Kept' }], entries: [], timer: null });
       const result = await win.webContents.executeJavaScript(script);
       result.unreadableFileKept = fs.readdirSync(BACKUP_DIR).some((f) => f.startsWith('pcorrupt01-unreadable-'));
+      const calFile = fs.readFileSync(CALENDAR_FILE, 'utf8');
+      result.calendarAddressEncrypted = calFile.includes('pcaltest') && !calFile.includes('private-0123456789abcdef');
+      result.calendarAddressDecrypts = calendarAddress(calendarRecord('pcaltest')).includes('private-0123456789abcdef');
+      const tinyIcs = 'BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nUID:a@x\r\nSUMMARY:Weekly sync\r\nDTSTART:20260105T160000Z\r\nDTEND:20260105T163000Z\r\nRRULE:FREQ=WEEKLY;COUNT=3\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n';
+      result.calendarParses = calendar.occurrences(tinyIcs, new Date('2026-01-01'), new Date('2026-02-01')).length === 3;
       const pass = Object.values(result).every(Boolean);
       console.log(`SELFTEST ${pass ? 'PASS' : 'FAIL'} ${JSON.stringify(result)}`);
       const backups = fs.readdirSync(BACKUP_DIR);

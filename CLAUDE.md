@@ -3,7 +3,12 @@
 FieldLogger is a local Windows desktop app (Electron) that Trimble B2W implementation
 consultants use to log client actions (calls, emails, database populations, walkthroughs…)
 on a calendar, then copy Kantata-ready note lines (`{time}: {event} - {notes}`) into Kantata.
-Fully offline: no server, no accounts. The full build conversation is kept locally (not in git) at
+Offline by design: no server, no accounts. The one network feature is optional, read-only Google Calendar sync
+(`calendar.js`): a profile pastes its calendar's secret iCal address in Settings → Calendar; main stores it
+encrypted with `safeStorage` in `userData/calendar.json`, never sends it to the page, fetches it every 10 minutes
+and returns meeting occurrences (titles, times, locations, attendee emails only; nothing is persisted). Pending
+meetings show as dashed suggestions; logging one stores its `calendarKey` on the entry, and × adds the key to
+`data.calendarDismissed`. The full build conversation is kept locally (not in git) at
 `docs/build-conversation.md` on the original machine.
 
 ## Setup on a new machine

@@ -124,6 +124,13 @@ const web = {
       });
     },
   },
+  // Calendar sync runs in the desktop app (the address is kept encrypted by Windows).
+  calendar: {
+    async status() { return { connected: false }; },
+    async connect() { throw new Error('Google Calendar is connected in the desktop app.'); },
+    async disconnect() { return { connected: false }; },
+    async events() { return { status: { connected: false }, events: [] }; },
+  },
   // Updates come from a shared folder on disk, which the browser preview can't reach.
   updates: {
     async config() { return { folder: '', builtIn: '', custom: false, version: 'preview' }; },

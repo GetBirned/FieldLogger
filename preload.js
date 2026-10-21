@@ -24,6 +24,12 @@ contextBridge.exposeInMainWorld('fieldlogger', {
     importFile: () => invoke('data:import'),
     exportText: (text, name) => invoke('data:exportText', text, name),
   },
+  calendar: {
+    status: (profileId) => invoke('calendar:status', profileId),
+    connect: (profileId, url) => invoke('calendar:connect', profileId, url),
+    disconnect: (profileId) => invoke('calendar:disconnect', profileId),
+    events: (profileId, from, to) => invoke('calendar:events', profileId, from, to),
+  },
   updates: {
     config: () => invoke('updates:config'),
     setFolder: (folder) => invoke('updates:setFolder', folder),
