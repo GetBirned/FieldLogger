@@ -17,6 +17,7 @@ const H = Number(process.env.SNAP_H) || 900;
 const setup = `(async () => {
   const p = await __fl.bridge.profiles.create({ name: 'Alex Morgan', role: 'Implementation Consultant', color: '#f97316' });
   await __fl.signIn(p);
+  __fl.setSettings({ seenWelcome: '2.0' });
   __fl.loadDemo();
   return true;
 })()`;
@@ -91,6 +92,8 @@ const shots = [
   { name: 'b2w-light-day', js: [theme('light'), `__fl.setSettings({ accent: '#982017', accent2: '#7a0b0a', darkStyle: 'midnight' })`, ui({ page: 'calendar' }), probe] },
   { name: 'b2w-dark-week', js: [theme('dark'), ui({ calView: 'week' }), probe] },
   { name: 'yellow-light-notes', js: [theme('light'), `__fl.setSettings({ accent: '#fbad26', accent2: '#f0920e' })`, ui({ page: 'notes' }), probe] },
+  { name: 'welcome-light', js: [theme('light'), `__fl.setSettings({ accent: '#f97316', accent2: null, darkStyle: 'midnight' })`, ui({ page: 'calendar', calView: 'week' }), `__fl.setSettings({ seenWelcome: null })`] },
+  { name: 'welcome-dark', js: [theme('dark')] },
   { name: 'gate-pin-dark', js: [`__fl.setProfilePin('2468')`, `__fl.lock()`] },
 ];
 

@@ -17,10 +17,10 @@ const MIGRATIONS = {
       return def?.milestone && !('milestone' in t) ? { ...t, milestone: def.milestone } : t;
     }),
   }),
-  // 1.8.0 adds Google Calendar suggestions: entries can carry the meeting's calendarKey, and
+  // 2.0 adds Google Calendar suggestions: entries can carry the meeting's calendarKey, and
   // meetings you dismiss are remembered by key.
   4: (d) => ({ ...d, calendarDismissed: d.calendarDismissed || {} }),
-  // 1.9.0 adds the built-in Telematics action type (placed after Data Import Review).
+  // 2.0 adds the built-in Telematics action type (placed after Data Import Review).
   5: (d) => {
     const types = d.actionTypes || [];
     if (!types.length || types.some((t) => t.id === 'telematics')) return d;
@@ -217,6 +217,7 @@ export const DEFAULT_SETTINGS = {
   sidebarCollapsed: false,
   notesGroup: 'client', // 'client' | 'time'
   autoMarkOnCopy: true,
+  seenWelcome: null, // version whose welcome screen was dismissed (see Welcome.js)
 };
 
 export function freshData(profile) {

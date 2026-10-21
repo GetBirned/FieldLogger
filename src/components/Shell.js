@@ -14,6 +14,7 @@ import { SettingsView } from './Settings.js';
 import { LogModal } from './LogModal.js';
 import { UpdateBanner, UpdateDialog, useUpdateChecks } from './Updates.js';
 import { useCalendarSync } from './CalendarSync.js';
+import { WelcomeDialog, WELCOME_VERSION } from './Welcome.js';
 
 const NAV = [
   { id: 'calendar', label: 'Calendar', icon: 'calendar-days', key: '1' },
@@ -47,6 +48,7 @@ export function Shell() {
     </main>
     ${u.log && html`<${LogModal} state=${u.log} />`}
     <${UpdateDialog} />
+    ${data.settings.seenWelcome !== WELCOME_VERSION && !readOnly && !u.log && !u.confirm && html`<${WelcomeDialog} />`}
     ${u.confirm && html`<${ConfirmDialog} confirm=${u.confirm} />`}
     <${Toasts} toasts=${u.toasts} />
   </div>`;

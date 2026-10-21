@@ -4,31 +4,16 @@
 
 export const CHANGELOG = [
   {
-    version: '1.9.0',
+    version: '2.0.0',
     date: '2026-10-21',
-    title: 'Client status updates and Telematics',
+    title: 'FieldLogger 2.0',
     items: [
-      { kind: 'new', text: 'Status update on a client page copies a ready-to-paste summary: go-live, each implementation’s progress, milestones done this week and what’s next, hours, and the last week’s activity. Preview it to tweak before sending.' },
+      { kind: 'new', text: 'Google Calendar: connect it in Settings → Calendar and meetings you haven’t logged show up as dashed suggestions. One click logs a meeting with the time, title and a best guess at the client and action filled in.' },
+      { kind: 'new', text: 'Status update on any client page copies a ready-to-send summary: go-live, each implementation’s progress and next milestone, hours and the last week’s activity.' },
+      { kind: 'new', text: 'Pick the real date a milestone was done: click its date on the client page.' },
       { kind: 'new', text: 'Telematics is now a built-in action type.' },
-    ],
-  },
-  {
-    version: '1.8.0',
-    date: '2026-10-21',
-    title: 'Google Calendar meetings',
-    items: [
-      { kind: 'new', text: 'Connect your Google Calendar in Settings → Calendar. Meetings you haven’t logged show on the FieldLogger calendar as dashed suggestions.' },
-      { kind: 'new', text: 'Click a meeting to log it with the time and title filled in, plus a best guess at the client (from the title, customer code or attendee emails) and the action. Or × to skip it.' },
-      { kind: 'new', text: '“To log from your calendar” in the side panel lists today’s meetings that still need logging.' },
+      { kind: 'improved', text: 'A fresh look: client cards in each client’s colors, richer calendar entries, a calmer day view, and a welcome tour of what’s new.' },
       { kind: 'improved', text: 'Your calendar’s secret address is stored encrypted for your Windows account, and meetings aren’t saved; only what you log is.' },
-    ],
-  },
-  {
-    version: '1.7.0',
-    date: '2026-10-21',
-    title: 'Pick milestone dates',
-    items: [
-      { kind: 'new', text: 'Click a done milestone’s date on the client page to pick the day it actually happened. Ticking a milestone still marks it done today in one click.' },
     ],
   },
   {
