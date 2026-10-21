@@ -13,7 +13,7 @@ const svgUrl = (svg) => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(s
 
 const CLIENTS = [
   {
-    name: 'Granite Ridge Paving', code: 'GRPV', color: '#f97316', kantataProject: 'GRP - B2W Estimate & Track Implementation', impls: [['estimate', 6], ['track', 3]],
+    name: 'Granite Ridge Paving', code: 'GRPV', color: '#f97316', kantataProject: 'GRP - B2W Estimate & Track Implementation', impls: [['estimate', 6], ['track', 3]], training: [['estimate-university'], ['1on1-estimate', 8]],
     logo: DEMO_LOGOS.granite, engagement: 'https://example.com/engagements/granite-ridge',
     location: 'Boise, ID', erp: 'Vista', website: 'https://example.com', start: -34, golive: 41,
     notes: 'Estimating team of 6. Wants bid item templates mirrored from their old spreadsheets.\nPrimary pain point: equipment rate tables.',
@@ -23,7 +23,7 @@ const CLIENTS = [
     ],
   },
   {
-    name: 'Summit Civil Constructors', code: 'SUMC', color: '#3b82f6', kantataProject: 'SCC - Schedule & Maintain Rollout', impls: [['schedule', 8], ['maintain', 5], ['transformation-2', 0]],
+    name: 'Summit Civil Constructors', code: 'SUMC', color: '#3b82f6', kantataProject: 'SCC - Schedule & Maintain Rollout', impls: [['schedule', 8], ['maintain', 5], ['transformation-2', 0]], training: [['track-university'], ['1on1-schedule', 6], ['1on1-maintain', 4]],
     location: 'Denver, CO', erp: 'Spectrum', start: -61, golive: 12,
     notes: 'Field supervisors trained in two waves. Wave 2 scheduled after Thanksgiving.',
     contacts: [
@@ -100,6 +100,7 @@ export function buildDemoData(actionTypes) {
     color: c.color,
     kantataProject: c.kantataProject,
     customerCode: c.code,
+    training: (c.training || []).map(([type, hours]) => ({ id: uid('t'), type, hours: hours ?? null })),
     implementations: c.impls.map(([product, count, complete]) => demoImplementation(product, count, complete, addDays(today, c.start))),
     location: c.location || '',
     erp: c.erp || '',

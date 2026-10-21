@@ -4,7 +4,7 @@ import {
   useSession, useUi, setUi, addClient, updateClient, deleteClient, saveContact, deleteContact, openLog, openEdit, confirmDialog, toast, copyText,
   addImplementation, removeImplementation, toggleMilestone, setMilestoneDate, setImplementationComplete, newImplementation,
 } from '../lib/store.js';
-import { ERP_LOGOS, ERP_SYSTEMS, IMPLEMENTATIONS, TRANSFORMATIONS, PALETTE, implementationDef, implementationProgress } from '../lib/defaults.js';
+import { ERP_LOGOS, ERP_SYSTEMS, IMPLEMENTATIONS, TRANSFORMATIONS, TRAINING_TYPES, PALETTE, implementationDef, implementationProgress, trainingType, uid } from '../lib/defaults.js';
 import { dateKey, todayKey, parseKey, addDays, startOfWeek, combine, fmtHours, fmtDateLong, fmtDateShort, relativeTime } from '../lib/time.js';
 import { entryImplementation, entryMinutes, entryTimeText, renderLine, totalMinutes } from '../lib/notes.js';
 import { processLogo, chooseImage } from '../lib/image.js';
@@ -57,7 +57,7 @@ function ClientList({ data }) {
     .filter((c) => {
       const ql = q.trim().toLowerCase();
       if (!ql) return true;
-      return [c.name, c.customerCode, c.kantataProject, c.location, c.erp, ...(c.implementations || []).map((i) => implementationDef(i.product).name), ...(c.contacts || []).map((k) => `${k.name} ${k.email}`)].join(' ').toLowerCase().includes(ql);
+      return [c.name, c.customerCode, c.kantataProject, c.location, c.erp, ...(c.implementations || []).map((i) => implementationDef(i.product).name), ...(c.training || []).map((t) => trainingType(t.type).name), ...(c.contacts || []).map((k) => `${k.name} ${k.email}`)].join(' ').toLowerCase().includes(ql);
     })
     .sort((a, b) => (sort === 'name' ? a.name.localeCompare(b.name) : (stats[b.id]?.last || 0) - (stats[a.id]?.last || 0) || a.name.localeCompare(b.name)));
 
@@ -325,6 +325,7 @@ function ClientDetail({ client: c, data }) {
             </div>`}
         </div>
 
+        <${TrainingCard} client=${c} />
         <${ClientNotes} client=${c} />
       </div>
     </div>
@@ -380,6 +381,77 @@ function ImplementationsCard({ client: c, entries, kind = 'implementation' }) {
           ${list.map((i) => html`<${ImplementationPanel} key=${i.id} client=${c} impl=${i} minutes=${minutesBy[i.id] || 0} />`)}
         </div>`}
   </div>`;
+}
+
+// Training the client purchased: University courses, and 1-on-1 training with hours bought.
+function TrainingCard({ client: c }) {
+  const [editing, setEditing] = useState(false);
+  const list = c.training || [];
+  const oneOnOneHours = list.reduce((n, t) => n + (trainingType(t.type).hours ? Number(t.hours) || 0 : 0), 0);
+  return html`<div class="card">
+    <div class="card-head"><h3><${Icon} name="graduation-cap" size=${17} /> Training</h3>
+      <${Button} size="sm" variant="ghost" icon=${list.length ? 'pencil' : 'plus'} onClick=${() => setEditing(true)}>${list.length ? 'Edit' : 'Add'}<//>
+    </div>
+    ${list.length === 0
+      ? html`<p class="card-empty">Add the training ${c.name} purchased: Estimate or Track University, or 1-on-1 hours.</p>`
+      : html`<ul class="training-list">
+          ${list.map((t) => {
+            const def = trainingType(t.type);
+            return html`<li>
+              <span class="training-name">${def.name}</span>
+              ${def.hours && html`<span class="training-hours">${fmtHours(Number(t.hours) || 0)}h purchased</span>`}
+            </li>`;
+          })}
+          ${oneOnOneHours > 0 && list.filter((t) => trainingType(t.type).hours).length > 1
+            && html`<li class="training-total"><span>1-on-1 total</span><span class="training-hours">${fmtHours(oneOnOneHours)}h</span></li>`}
+        </ul>`}
+    ${editing && html`<${TrainingEditor} client=${c} onClose=${() => setEditing(false)} />`}
+  </div>`;
+}
+
+function TrainingEditor({ client: c, onClose }) {
+  // { [typeId]: hours string } for every selected type ('' when no hours apply or none entered yet).
+  const [picked, setPicked] = useState(() => Object.fromEntries((c.training || []).map((t) => [t.type, t.hours == null ? '' : String(t.hours)])));
+  const [error, setError] = useState('');
+  const toggle = (id) => setPicked((p) => {
+    const next = { ...p };
+    if (id in next) delete next[id];
+    else next[id] = '';
+    return next;
+  });
+  const save = () => {
+    const missing = TRAINING_TYPES.filter((t) => t.hours && t.id in picked && !(Number(picked[t.id]) > 0));
+    if (missing.length) return setError(`Enter the hours purchased for ${missing.map((t) => t.name).join(', ')}.`);
+    const existing = Object.fromEntries((c.training || []).map((t) => [t.type, t]));
+    const training = TRAINING_TYPES.filter((t) => t.id in picked).map((t) => ({
+      id: existing[t.id]?.id || uid('t'),
+      type: t.id,
+      hours: t.hours ? Math.round(Number(picked[t.id]) * 4) / 4 : null,
+    }));
+    updateClient(c.id, { training });
+    toast('Training saved', { icon: 'graduation-cap' });
+    onClose();
+  };
+  return html`<${Modal} title="Training" subtitle=${c.name} icon="graduation-cap" onClose=${onClose} width=${520}
+    footer=${html`<${Button} variant="ghost" onClick=${onClose}>Cancel<//><${Button} variant="primary" icon="check" onClick=${save}>Save training<//>`}>
+    <div class="training-editor" onKeyDown=${(e) => e.key === 'Enter' && e.ctrlKey && save()}>
+      ${TRAINING_TYPES.map((t) => {
+        const on = t.id in picked;
+        return html`<div class=${cx('training-row', on && 'is-on')}>
+          <button type="button" class="training-toggle" onClick=${() => { toggle(t.id); setError(''); }} aria-pressed=${on}>
+            <span class=${cx('check', on && 'is-on')}><${Icon} name="check" size=${13} stroke=${3} /></span>
+            <span>${t.name}</span>
+          </button>
+          ${t.hours && on && html`<label class="training-hours-input">
+            <input class="input" type="number" min="0" step="0.5" value=${picked[t.id]} placeholder="0" autofocus
+              onInput=${(e) => { const v = e.currentTarget.value; setPicked((p) => ({ ...p, [t.id]: v })); setError(''); }} />
+            <span>hours purchased</span>
+          </label>`}
+        </div>`;
+      })}
+      ${error && html`<div class="field-error">${error}</div>`}
+    </div>
+  <//>`;
 }
 
 // The status update as editable text, for reading or tweaking before copying again.

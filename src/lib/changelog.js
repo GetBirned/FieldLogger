@@ -12,6 +12,7 @@ export const CHANGELOG = [
       { kind: 'new', text: 'Status update on any client page copies a ready-to-send summary: go-live, each implementation’s progress and next milestone, hours and the last week’s activity.' },
       { kind: 'new', text: 'Pick the real date a milestone was done: click its date on the client page.' },
       { kind: 'new', text: 'Transformations: track Tier 1, 2 and 3 transformations per client alongside implementations. Mark each complete when it’s done; milestones for each tier will come in a later update.' },
+      { kind: 'new', text: 'Training on each client page: record Estimate or Track University and 1-on-1 training (Track, Schedule, Maintain, Estimate or TBC) with the hours purchased. It’s included in status updates.' },
       { kind: 'new', text: 'Telematics is now a built-in action type.' },
       { kind: 'improved', text: 'A fresh look: client cards in each client’s colors, richer calendar entries, a calmer day view, and a welcome tour of what’s new.' },
       { kind: 'improved', text: 'Installing is one click: the installer runs on its own and opens FieldLogger when it’s done. Updates install the same way.' },

@@ -1,5 +1,5 @@
 // One-click client status update: a plain-text summary ready to paste into an email or chat.
-import { implementationDef, implementationProgress } from './defaults.js';
+import { implementationDef, implementationProgress, trainingType } from './defaults.js';
 import { entryMinutes } from './notes.js';
 import { addDays, dateKey, fmtDateLong, fmtDateShort, fmtDuration, fmtHours, parseKey, startOfWeek } from './time.js';
 
@@ -43,6 +43,15 @@ export function buildStatusUpdate(client, data, now = new Date()) {
       const next = def.milestones.find((m) => !impl.done?.[m.id]);
       if (next) lines.push(`  - Next: ${next.name}`);
     }
+  }
+
+  const training = (client.training || []).map((t) => {
+    const def = trainingType(t.type);
+    return def.hours ? `${def.name}: ${fmtHours(Number(t.hours) || 0)}h purchased` : def.name;
+  });
+  if (training.length) {
+    lines.push('');
+    lines.push(`Training: ${training.join(' · ')}`);
   }
 
   const weekMinutes = entries.filter((e) => new Date(e.start).getTime() >= weekStart).reduce((n, e) => n + entryMinutes(e), 0);

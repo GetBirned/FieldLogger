@@ -324,6 +324,7 @@ export function addClient(fields) {
     color: '#3b82f6',
     kantataProject: '',
     customerCode: '',
+    training: [],
     implementations: [],
     startDate: '',
     goLiveDate: '',
