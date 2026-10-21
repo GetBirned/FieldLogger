@@ -92,7 +92,8 @@ that unlocks as soon as you type it.
 
 1. Get `FieldLogger-Setup-<version>.exe` from the team update folder (or however it was shared with you).
 2. Windows may show **"Windows protected your PC"** because the app isn't code-signed. Click **More info → Run anyway**.
-3. Click through the installer (no admin rights needed). A **FieldLogger** shortcut is added to your desktop and Start menu.
+3. That's it: it installs in a few seconds (no admin rights, nothing to click), adds **FieldLogger** to your desktop and
+   Start menu, and opens it.
 4. Create your profile. You just need a name; a PIN is optional.
 
 ## Updates

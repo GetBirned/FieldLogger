@@ -17,7 +17,8 @@ meetings show as dashed suggestions; logging one stores its `calendarKey` on the
   nodejs.org; verify SHA-256), or use any Node 22+ on PATH.
 - PowerShell: `$env:Path = "$PWD\.tools\node;" + $env:Path`, then `npm install`.
   Electron downloads its binary lazily: run `node node_modules/electron/install.js` once.
-- `npm start` runs the app; `npm run build` makes `dist\FieldLogger-Setup-<ver>.exe` (NSIS, per-user, unsigned).
+- `npm start` runs the app; `npm run build` makes `dist\FieldLogger-Setup-<ver>.exe` (NSIS one-click, per-user, unsigned;
+  `build/installer.nsh` makes it open the exe directly when done, not the Start menu shortcut, which can race).
 - Releasing to the team: bump the version + changelog entry, `npm run build`, then `npm run publish-update`
   (copies the installer and writes `latest.json` with its SHA-256 and notes to the shared update folder:
   `fieldlogger.updateFolder` in package.json, or pass a folder). Installed apps check that folder at
