@@ -1,5 +1,5 @@
 // One-click client status update: a plain-text summary ready to paste into an email or chat.
-import { implementationDef, implementationProgress, telematicsName, telematicsStatus, trainingType } from './defaults.js';
+import { implementationDef, implementationProgress, telematicsName, telematicsStatus, trainingType, workName } from './defaults.js';
 import { entryMinutes } from './notes.js';
 import { addDays, dateKey, fmtDateLong, fmtDateShort, fmtDuration, fmtHours, parseKey, startOfWeek } from './time.js';
 
@@ -30,14 +30,14 @@ export function buildStatusUpdate(client, data, now = new Date()) {
       const def = implementationDef(impl.product);
       const p = implementationProgress(impl);
       if (impl.complete) {
-        lines.push(`${def.name}: complete${impl.completedAt ? ` (${fmtDateShort(new Date(impl.completedAt))})` : ''}`);
+        lines.push(`${workName(impl)}: complete${impl.completedAt ? ` (${fmtDateShort(new Date(impl.completedAt))})` : ''}`);
         continue;
       }
       if (!p.total) {
-        lines.push(`${def.name}: in progress`);
+        lines.push(`${workName(impl)}: in progress`);
         continue;
       }
-      lines.push(`${def.name}: ${p.done} of ${p.total} milestones done`);
+      lines.push(`${workName(impl)}: ${p.done} of ${p.total} milestones done`);
       const thisWeek = def.milestones.filter((m) => impl.done?.[m.id] && new Date(impl.done[m.id]).getTime() >= weekStart);
       if (thisWeek.length) lines.push(`  - Done this week: ${thisWeek.map((m) => `${m.name} (${fmtDateShort(new Date(impl.done[m.id]))})`).join(', ')}`);
       const next = def.milestones.find((m) => !impl.done?.[m.id]);

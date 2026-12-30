@@ -1070,6 +1070,11 @@ input::-webkit-calendar-picker-indicator { opacity: 0.55; cursor: pointer; }
   color: var(--text);
   box-shadow: 0 0 0 3px color-mix(in oklab, var(--tc) 18%, transparent), 0 8px 18px -12px var(--tc);
 }
+.scope-row { display: flex; align-items: center; gap: 10px; margin-top: 10px; font-size: 12.5px; color: var(--muted); }
+.type-new { --tc: var(--accent-lift); border-style: dashed; color: var(--muted); }
+.type-new-icon { flex: none; display: grid; place-items: center; width: 28px; height: 28px; }
+.type-new-form { grid-column: 1 / -1; display: flex; gap: 6px; align-items: center; }
+.type-new-form .input { flex: 1; min-width: 0; }
 .when-panel { margin-top: 10px; padding: 14px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--border); }
 .when-row { display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
 .mini-field { display: flex; flex-direction: column; gap: 6px; font-size: 12px; font-weight: 600; color: var(--muted); }

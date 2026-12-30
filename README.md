@@ -16,8 +16,8 @@
 </p>
 
 ```
-2:15 PM: Phone Call - Walked Jamie through the cost code import
-10:00-11:30 AM: Template Walkthrough - Bid item templates with estimators
+2:15pm: Phone Call - Walked Jamie through the cost code import
+10-11:30am: Template Walkthrough - Bid item templates with estimators
 ```
 
 Everything stays on your computer. There's no server, no cloud and no sign-up. (The one optional exception is reading your
@@ -116,15 +116,16 @@ installer to the folder in `fieldlogger.updateFolder` in `package.json` (or pass
 | Log a past time range (2-3 PM) | Choose **Time range** in Log Action, or click and drag on the calendar |
 | Time a call while it happens | Choose **Start timer**. It runs in the top bar; hit stop when you're done |
 | One-click logging | **Quick log** buttons in the calendar side panel |
-| Log your meetings | Connect Google Calendar in **Settings → Calendar**, then click a dashed meeting on the calendar to log it |
+| Log your meetings | Connect Google Calendar in **Settings → Calendar**, then click a dashed meeting on the calendar to log it. The refresh button above the calendar pulls in new meetings right away |
 | Copy notes | **Notes**: copy one line, a whole project, or the whole day |
 | Send a client status update | **Status update** on the client page copies a summary (go-live, implementation progress, next milestones, hours, recent activity); **Preview** in the confirmation lets you tweak it |
 | Track what's been entered | Tick the checkbox per line, or leave **Check off on copy** on |
 | Clients, POCs, notes | **Clients**: set a customer code (like WARD) and ERP system, add contacts (star one as POC), write notes, mark active/inactive |
 | Implementations | Pick Estimate, Track, Schedule, Maintain and/or Field Employee for a client, tick off each one's milestones on the client page (click a milestone's date to change it), and **Mark complete** when it's done |
-| Transformations | Add a Tier 1, 2 or 3 transformation to a client (in the client form or the **Transformations** card on the client page) and **Mark complete** when it's done |
+| Transformations | Add a Tier 1, 2 or 3 transformation to a client (in the client form or the **Transformations** card on the client page), choose Estimate, OPS or Both, and **Mark complete** when it's done |
 | Training | On the client page, **Training → Add** records Estimate or Track University and 1-on-1 training (Track, Schedule, Maintain, Estimate, TBC) with the hours purchased |
 | Telematics | On the client page, **Telematics → Add** picks VisionLink (CAT), Komatsu, JDLink (John Deere), Verizon or any system you type in; the **App Xchange** switch shows its logo for clients who use it. Click a system’s status to mark it Not started, Waiting on credentials, Connected or Verified |
+| Add your own action | Click **New action** in Log Action and name it, or use **Settings → Action types** to choose its icon, color and duration |
 | Milestones from logged work | Link an action type to a milestone in **Settings → Action types**; logging it against an implementation offers to tick that milestone |
 | Client logos | Click (or drop an image on) the client's tile, or paste one with `Ctrl+V` in Edit client. The logo then shows in Log Action, on the calendar and in Notes |
 | Engagement link | Paste the client's Salesforce DX engagement URL in **Edit client** to get an **Open engagement** button on the client page and in Notes |

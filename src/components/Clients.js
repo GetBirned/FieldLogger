@@ -2,9 +2,9 @@
 import { html, useEffect, useMemo, useRef, useState } from '../lib/h.js';
 import {
   useSession, useUi, setUi, addClient, updateClient, deleteClient, saveContact, deleteContact, openLog, openEdit, confirmDialog, toast, copyText,
-  addImplementation, removeImplementation, toggleMilestone, setMilestoneDate, setImplementationComplete, newImplementation, setTelematicsStatus,
+  addImplementation, removeImplementation, toggleMilestone, setMilestoneDate, setImplementationComplete, newImplementation, setTelematicsStatus, setTransformationScope,
 } from '../lib/store.js';
-import { ERP_LOGOS, ERP_SYSTEMS, IMPLEMENTATIONS, TRANSFORMATIONS, TRAINING_TYPES, TELEMATICS_SYSTEMS, TELEMATICS_STATUSES, APPXCHANGE_LOGO, PALETTE, implementationDef, implementationProgress, telematicsName, telematicsStatus, trainingType, uid } from '../lib/defaults.js';
+import { ERP_LOGOS, ERP_SYSTEMS, IMPLEMENTATIONS, TRANSFORMATIONS, TRANSFORMATION_SCOPES, TRAINING_TYPES, TELEMATICS_SYSTEMS, TELEMATICS_STATUSES, APPXCHANGE_LOGO, PALETTE, implementationDef, implementationProgress, telematicsName, telematicsStatus, trainingType, workName, uid } from '../lib/defaults.js';
 import { dateKey, todayKey, parseKey, addDays, startOfWeek, combine, fmtHours, fmtDateLong, fmtDateShort, relativeTime } from '../lib/time.js';
 import { entryImplementation, entryMinutes, entryTimeText, renderLine, totalMinutes } from '../lib/notes.js';
 import { processLogo, chooseImage } from '../lib/image.js';
@@ -57,7 +57,7 @@ function ClientList({ data }) {
     .filter((c) => {
       const ql = q.trim().toLowerCase();
       if (!ql) return true;
-      return [c.name, c.customerCode, c.kantataProject, c.location, c.erp, ...(c.implementations || []).map((i) => implementationDef(i.product).name), ...(c.training || []).map((t) => trainingType(t.type).name), ...(c.contacts || []).map((k) => `${k.name} ${k.email}`)].join(' ').toLowerCase().includes(ql);
+      return [c.name, c.customerCode, c.kantataProject, c.location, c.erp, ...(c.implementations || []).map((i) => workName(i)), ...(c.training || []).map((t) => trainingType(t.type).name), ...(c.contacts || []).map((k) => `${k.name} ${k.email}`)].join(' ').toLowerCase().includes(ql);
     })
     .sort((a, b) => (sort === 'name' ? a.name.localeCompare(b.name) : (stats[b.id]?.last || 0) - (stats[a.id]?.last || 0) || a.name.localeCompare(b.name)));
 
@@ -114,7 +114,7 @@ function CardImplementations({ list }) {
       const def = implementationDef(i.product);
       const p = implementationProgress(i);
       return html`<div class=${cx('cc-impl', i.complete && 'is-complete')}>
-        <span class="cc-impl-name"><${Icon} name=${def.icon} size=${13} />${def.name}</span>
+        <span class="cc-impl-name"><${Icon} name=${def.icon} size=${13} />${workName(i, true)}</span>
         ${i.complete
           ? html`<span class="cc-impl-done"><${Icon} name="check" size=${12} stroke=${3} /> Complete</span>`
           : p.total
@@ -579,6 +579,12 @@ function MilestoneDate({ value, onChange }) {
   </span>`;
 }
 
+// Estimate, OPS or both: what a transformation covers.
+function ScopePicker({ value, onChange }) {
+  return html`<${Segmented} size="sm" value=${value || null} onChange=${onChange}
+    options=${TRANSFORMATION_SCOPES.map((x) => ({ value: x.id, label: x.short || x.name }))} />`;
+}
+
 function ImplementationPanel({ client: c, impl, minutes }) {
   const def = implementationDef(impl.product);
   const p = implementationProgress(impl);
@@ -606,7 +612,7 @@ function ImplementationPanel({ client: c, impl, minutes }) {
       <button type="button" class="impl-toggle" onClick=${() => setOpen(!open)} aria-expanded=${open}>
         <span class="impl-icon"><${Icon} name=${def.icon} size=${16} /></span>
         <span class="impl-titles">
-          <span class="impl-name">${def.name}</span>
+          <span class="impl-name">${workName(impl)}</span>
           <span class="impl-delivery">${[minutes ? `${fmtHours(minutes / 60)}h logged` : '', def.delivery].filter(Boolean).join(' · ') || 'No time logged yet'}</span>
         </span>
         <${Icon} name=${open ? 'chevron-up' : 'chevron-down'} size=${16} />
@@ -621,6 +627,7 @@ function ImplementationPanel({ client: c, impl, minutes }) {
       ]} />
     </header>
     ${!impl.complete && p.total > 0 && html`<${ProgressBar} done=${p.done} total=${p.total} />`}
+    ${open && def.kind === 'transformation' && html`<div class="scope-row"><span>For</span><${ScopePicker} value=${impl.scope} onChange=${(v) => setTransformationScope(c.id, impl.id, v)} /></div>`}
     ${open && !impl.complete && p.total === 0 && html`<p class="impl-no-milestones">Milestones for this ${def.kind === 'transformation' ? 'tier' : 'product'} aren't set up yet. Mark it complete when it's done.</p>`}
     ${open && p.total > 0 && html`<div class="milestones" style=${{ '--rows': Math.ceil(def.milestones.length / 2) }}>
       ${def.milestones.map((m) => {
@@ -677,6 +684,9 @@ function normalizeUrl(value) {
   }
 }
 
+// The one the client form edits when a tier was done more than once: in progress, else the latest.
+const currentWork = (list, product) => list.find((i) => i.product === product && !i.complete) || list.filter((i) => i.product === product).at(-1);
+
 export function ClientForm({ client, onClose, count = 0 }) {
   const [f, setF] = useState(() => ({
     name: client?.name || '',
@@ -685,6 +695,7 @@ export function ClientForm({ client, onClose, count = 0 }) {
     color: client?.color || PALETTE[count % PALETTE.length],
     active: client ? client.active : true,
     products: [...new Set((client?.implementations || []).map((i) => i.product))],
+    scopes: Object.fromEntries(TRANSFORMATIONS.map((p) => [p.id, currentWork(client?.implementations || [], p.id)?.scope || null])),
     startDate: client?.startDate || '',
     goLiveDate: client?.goLiveDate || '',
     location: client?.location || '',
@@ -736,9 +747,10 @@ export function ClientForm({ client, onClose, count = 0 }) {
       });
       if (!ok) return undefined;
     }
-    const kept = existing.filter((i) => f.products.includes(i.product));
-    const added = f.products.filter((p) => !kept.some((i) => i.product === p)).map(newImplementation);
-    const { products, ...rest } = f;
+    const kept = existing.filter((i) => f.products.includes(i.product))
+      .map((i) => (i === currentWork(existing, i.product) && f.scopes[i.product] ? { ...i, scope: f.scopes[i.product] } : i));
+    const added = f.products.filter((p) => !kept.some((i) => i.product === p)).map((p) => newImplementation(p, f.scopes[p] || null));
+    const { products, scopes, ...rest } = f;
     const fields = {
       ...rest, implementations: [...kept, ...added],
       name: f.name.trim(), kantataProject: f.kantataProject.trim(), erp: f.erp.trim(), website: normalizeUrl(f.website) || '', engagementUrl,
@@ -800,6 +812,8 @@ export function ClientForm({ client, onClose, count = 0 }) {
             <${Icon} name=${f.products.includes(p.id) ? 'check' : p.icon} size=${14} />${p.short}
           </button>`)}
         </div>
+        ${TRANSFORMATIONS.filter((p) => f.products.includes(p.id)).map((p) => html`<div key=${p.id} class="scope-row"><span>${p.short} is for</span>
+          <${ScopePicker} value=${f.scopes[p.id]} onChange=${(v) => setF((prev) => ({ ...prev, scopes: { ...prev.scopes, [p.id]: v } }))} /></div>`)}
       <//>
       <div class="form-grid">
         <${Field} label="Accounting / ERP">

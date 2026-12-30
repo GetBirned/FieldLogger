@@ -1,11 +1,11 @@
 // Calendar dashboard: day / week time grid, month overview and a side panel
 // with a mini calendar, period stats and quick-log buttons.
 import { html, useEffect, useLayoutEffect, useMemo, useRef, useState } from '../lib/h.js';
-import { useSession, useUi, setUi, openLog, openEdit, nav, dismissMeeting } from '../lib/store.js';
+import { useSession, useUi, setUi, openLog, openEdit, nav, dismissMeeting, refreshCalendar } from '../lib/store.js';
 import { pendingMeetings, meetingPrefill, guessClient } from '../lib/meetings.js';
 import {
   dateKey, todayKey, parseKey, addDays, addMonths, startOfMonth, weekDays, monthGrid, minutesOfDay,
-  fmtTime, fmtRange, fmtHourLabel, fmtDuration, fmtHours, fmtDateFull, fmtDateLong, fmtWeekRange, fmtMonthYear, fmtWeekday,
+  fmtTime, fmtRange, fmtHourLabel, fmtDuration, fmtHours, fmtDateFull, fmtDateLong, fmtWeekRange, fmtMonthYear, fmtWeekday, relativeTime,
 } from '../lib/time.js';
 import { entryMinutes, totalMinutes } from '../lib/notes.js';
 import { Button, ClientAvatar, Icon, IconButton, Segmented, TypeBadge, cx } from './ui.js';
@@ -71,6 +71,9 @@ export function CalendarView() {
           </div>
           <h2 class="cal-title">${title}</h2>
         </div>
+        <div class="toolbar-spacer"></div>
+        ${u.calendar?.status?.connected && html`<${IconButton} icon="refresh-cw" disabled=${u.calendar.syncing} onClick=${refreshCalendar}
+          label=${u.calendar.syncing ? 'Refreshing…' : `Refresh Google Calendar${u.calendar.status.lastSync ? ` · synced ${relativeTime(u.calendar.status.lastSync)}` : ''}`} />`}
         <${Segmented} value=${view} onChange=${(v) => setUi({ calView: v })} options=${[
           { value: 'day', label: 'Day', tip: 'Day (D)' },
           { value: 'week', label: 'Week', tip: 'Week (W)' },

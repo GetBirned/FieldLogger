@@ -64,6 +64,13 @@ export function fmtRange(start, end, hour12 = true) {
   return `${sameHalf ? sText.replace(/ (AM|PM)$/, '') : sText}-${fmtTime(e, true)}`;
 }
 
+// Shortest readable time, for note lines: "8am", "2:15pm", "8-9:30am", "11:30am-1pm".
+// 24-hour times stay as they are ("08:00"), since "8" alone wouldn't read as a time.
+export function fmtShortTime(start, end = null, hour12 = true) {
+  if (!hour12) return end ? fmtRange(start, end, false) : fmtTime(start, false);
+  return (end ? fmtRange(start, end, true) : fmtTime(start, true)).replace(/:00(?!\d)/g, '').replace(/ (AM|PM)/g, (m, half) => half.toLowerCase());
+}
+
 export function fmtHourLabel(hour, hour12 = true) {
   if (!hour12) return `${pad(hour)}:00`;
   const h = hour % 12 || 12;

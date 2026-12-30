@@ -23,7 +23,7 @@ const CLIENTS = [
     ],
   },
   {
-    name: 'Summit Civil Constructors', code: 'SUMC', color: '#3b82f6', kantataProject: 'SCC - Schedule & Maintain Rollout', impls: [['schedule', 8], ['maintain', 5], ['transformation-2', 0]], training: [['track-university'], ['1on1-schedule', 6], ['1on1-maintain', 4]],
+    name: 'Summit Civil Constructors', code: 'SUMC', color: '#3b82f6', kantataProject: 'SCC - Schedule & Maintain Rollout', impls: [['schedule', 8], ['maintain', 5], ['transformation-2', 0, false, 'both']], training: [['track-university'], ['1on1-schedule', 6], ['1on1-maintain', 4]],
     location: 'Denver, CO', erp: 'Spectrum', start: -61, golive: 12,
     notes: 'Field supervisors trained in two waves. Wave 2 scheduled after Thanksgiving.',
     contacts: [
@@ -106,7 +106,7 @@ export function buildDemoData(actionTypes) {
       return { id: uid('s'), type: known ? t : 'custom', name: known ? known.name : t, status: status || null, statusDate: status ? iso(addDays(today, -6)).slice(0, 10) : null };
     }),
     appXchange: Boolean(c.appXchange),
-    implementations: c.impls.map(([product, count, complete]) => demoImplementation(product, count, complete, addDays(today, c.start))),
+    implementations: c.impls.map(([product, count, complete, scope]) => ({ ...demoImplementation(product, count, complete, addDays(today, c.start)), scope: scope || null })),
     location: c.location || '',
     erp: c.erp || '',
     website: c.website || '',

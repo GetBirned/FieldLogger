@@ -1,5 +1,5 @@
 // Turns logged entries into Kantata-ready note lines and CSV exports.
-import { fmtTime, fmtRange, fmtDuration, roundHours, fmtHours, fmtDateNumeric, dateKey } from './time.js';
+import { fmtTime, fmtRange, fmtShortTime, fmtDuration, roundHours, fmtHours, fmtDateNumeric, dateKey } from './time.js';
 import { DEFAULT_TEMPLATE, implementationDef } from './defaults.js';
 
 // The implementation (Estimate, Track, …) an entry was logged against, if it still exists.
@@ -13,12 +13,12 @@ export const entryMinutes = (e) => (e.end ? Math.max(0, (new Date(e.end) - new D
 export const entryTimeText = (e, hour12 = true) => (e.end ? fmtRange(e.start, e.end, hour12) : fmtTime(e.start, hour12));
 
 // Fill the template, then tidy separators left dangling by empty tokens
-// ("2:15 PM: Email - " becomes "2:15 PM: Email").
+// ("2:15pm: Email - " becomes "2:15pm: Email").
 export function renderLine(entry, { type, client, settings }) {
   const template = settings?.template || DEFAULT_TEMPLATE;
   const minutes = entryMinutes(entry);
   const values = {
-    time: entryTimeText(entry, settings?.hour12 !== false),
+    time: fmtShortTime(entry.start, entry.end, settings?.hour12 !== false),
     event: type?.name || 'Action',
     notes: (entry.notes || '').replace(/\s*\n+\s*/g, '; ').trim(),
     client: client?.name || 'Internal',

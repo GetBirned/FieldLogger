@@ -1,9 +1,9 @@
 // "Log Action" dialog: create or edit an entry, or start a live timer.
 import { html, useEffect, useMemo, useRef, useState } from '../lib/h.js';
 import {
-  useSession, useUi, closeLog, addEntry, updateEntry, deleteEntry, startTimer, stopTimer, addClient, updateData, toast, setUi, copyText, setMilestone, clearMilestone,
+  useSession, useUi, closeLog, addEntry, updateEntry, deleteEntry, startTimer, stopTimer, addClient, updateData, toast, setUi, copyText, setMilestone, clearMilestone, saveActionType,
 } from '../lib/store.js';
-import { PALETTE, implementationDef, milestoneName } from '../lib/defaults.js';
+import { PALETTE, implementationDef, milestoneName, workName, uid } from '../lib/defaults.js';
 import { dateKey, todayKey, toTimeInput, combine, minutesToInput, fmtDuration, fmtDateLong } from '../lib/time.js';
 import { renderLine } from '../lib/notes.js';
 import { Button, ClientAvatar, CopyButton, Field, Icon, Kbd, Modal, Segmented, Switch, TypeBadge, cx } from './ui.js';
@@ -258,6 +258,7 @@ export function LogModal({ state }) {
             <${TypeBadge} type=${t} size=${28} />
             <span>${t.name}</span>
           </button>`)}
+          <${NewAction} types=${data.actionTypes} onPick=${pickType} />
         </div>
       </div>
 
@@ -281,8 +282,8 @@ export function LogModal({ state }) {
           ${impls.map((i) => {
             const def = implementationDef(i.product);
             return html`<button type="button" class=${cx('chip', picked === i.id && 'is-active', i.complete && 'is-complete')} onClick=${() => setImplId(i.id)}
-                data-tip=${i.complete ? `${def.name} (complete)` : def.name}>
-              <${Icon} name=${i.complete ? 'circle-check' : def.icon} size=${14} />${def.name}
+                data-tip=${i.complete ? `${workName(i)} (complete)` : workName(i)}>
+              <${Icon} name=${i.complete ? 'circle-check' : def.icon} size=${14} />${workName(i, true)}
             </button>`;
           })}
           <button type="button" class=${cx('chip', picked === null && 'is-active')} onClick=${() => setImplId(null)}>None</button>
@@ -358,6 +359,48 @@ export function LogModal({ state }) {
       </div>
     </div>
   <//>`;
+}
+
+// "New action" tile: type a name to add an action type and use it right away. Its icon, color
+// and usual duration can be changed later in Settings → Action types.
+function NewAction({ types, onPick }) {
+  const [open, setOpen] = useState(false);
+  const [name, setName] = useState('');
+  const input = useRef(null);
+  useEffect(() => { if (open) input.current?.focus(); }, [open]);
+  const close = () => { setOpen(false); setName(''); };
+  const add = () => {
+    const clean = name.trim();
+    if (!clean) return;
+    const same = types.find((t) => t.name.trim().toLowerCase() === clean.toLowerCase());
+    if (same) {
+      // Already there: use it, bringing it back if it was hidden.
+      if (same.archived) saveActionType({ ...same, archived: false });
+      onPick(same);
+    } else {
+      const type = { id: uid('a'), name: clean, icon: 'sparkles', color: PALETTE[types.length % PALETTE.length], minutes: 30, milestone: null };
+      saveActionType(type);
+      toast(`Added action · ${clean}`, { icon: 'circle-check' });
+      onPick(type);
+    }
+    close();
+  };
+  const onKey = (e) => {
+    // Handled here so Enter doesn't log the entry and Escape doesn't close the dialog.
+    if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); add(); }
+    else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); }
+  };
+  if (!open) {
+    return html`<button type="button" class="type-tile type-new" onClick=${() => setOpen(true)}>
+      <span class="type-new-icon"><${Icon} name="plus" size=${16} /></span><span>New action</span>
+    </button>`;
+  }
+  return html`<div class="type-new-form">
+    <input ref=${input} class="input" value=${name} maxlength="60" placeholder="Name the action, e.g. Report Review" aria-label="New action name"
+      onInput=${(e) => setName(e.currentTarget.value)} onKeyDown=${onKey} />
+    <${Button} variant="primary" onClick=${add} disabled=${!name.trim()}>Add<//>
+    <${Button} variant="ghost" onClick=${close}>Cancel<//>
+  </div>`;
 }
 
 // Searchable client dropdown. Recently used clients float to the top, and a

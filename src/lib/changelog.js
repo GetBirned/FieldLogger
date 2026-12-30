@@ -4,6 +4,17 @@
 
 export const CHANGELOG = [
   {
+    version: '2.3.0',
+    date: '2026-12-30',
+    title: 'Shorter times, calendar refresh and transformation details',
+    items: [
+      { kind: 'new', text: 'Refresh button on the Calendar page: pull in a meeting you just made or accepted without reopening FieldLogger.' },
+      { kind: 'new', text: 'Add an action right from Log Action: click New action, name it, and it’s picked for you. Change its icon and color in Settings → Action types.' },
+      { kind: 'new', text: 'Choose whether each transformation is for Estimate, OPS or both, on the client page or in the client form. It shows on client cards, in Log Action and in status updates.' },
+      { kind: 'improved', text: 'Times in your note lines are shorter: 8am instead of 8:00 AM, and 2-3:30pm instead of 2:00-3:30 PM.' },
+    ],
+  },
+  {
     version: '2.2.0',
     date: '2026-12-30',
     title: 'Telematics connection status',

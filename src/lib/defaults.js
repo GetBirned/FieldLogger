@@ -4,7 +4,7 @@ export const APP_NAME = 'FieldLogger';
 // Bump DATA_VERSION whenever the shape of saved data changes, and add a MIGRATIONS step
 // that upgrades data from the version before. Steps run on load, after main.js has
 // snapshotted the data folder. Data from a newer FieldLogger opens read-only instead.
-export const DATA_VERSION = 9;
+export const DATA_VERSION = 10;
 
 const MIGRATIONS = {
   // 1.3.0 added implementations and customer codes to clients.
@@ -39,6 +39,9 @@ const MIGRATIONS = {
   // 2.2 adds an optional status and statusDate to each telematics system. Nothing to convert:
   // systems without one show "Set status" rather than a guess.
   9: (d) => d,
+  // 2.3 adds an optional scope (estimate, ops or both) to each transformation. Nothing to convert:
+  // ones without a scope just ask for it.
+  10: (d) => d,
 };
 
 export const dataVersionOf = (raw) => Number(raw?.version) || 1;
@@ -190,6 +193,14 @@ export const TRANSFORMATIONS = [
   { id: 'transformation-3', kind: 'transformation', name: 'Tier 3 Transformation', short: 'Tier 3', icon: 'wand-sparkles', delivery: '', milestones: [] },
 ];
 
+// What a transformation covers, stored as `scope` on it. None until one is picked.
+export const TRANSFORMATION_SCOPES = [
+  { id: 'estimate', name: 'Estimate' },
+  { id: 'ops', name: 'OPS' },
+  { id: 'both', name: 'Estimate + OPS', short: 'Both' },
+];
+export const scopeName = (impl) => TRANSFORMATION_SCOPES.find((x) => x.id === impl?.scope)?.name || '';
+
 const ALL_WORK = [...IMPLEMENTATIONS, ...TRANSFORMATIONS];
 
 // Training a client purchased. 1-on-1 training is bought in hours, so those types carry an
@@ -231,6 +242,13 @@ export const milestoneName = (id) => [MILESTONES, ...TRANSFORMATIONS.map((t) => 
 const UNKNOWN_WORK = { id: 'unknown', kind: 'implementation', name: 'Other', icon: 'circle-dot', delivery: '', milestones: [] };
 export const implementationDef = (product) => ALL_WORK.find((p) => p.id === product) || { ...UNKNOWN_WORK, id: product };
 
+// "Tier 2 Transformation · OPS", or just the name when there's no scope. compact: "Tier 2 · OPS".
+export function workName(impl, compact = false) {
+  const def = implementationDef(impl.product);
+  const scope = def.kind === 'transformation' ? scopeName(impl) : '';
+  return scope ? `${compact ? def.short : def.name} · ${scope}` : def.name;
+}
+
 // How far along an implementation is: { done, total }.
 export function implementationProgress(impl) {
   const { milestones } = implementationDef(impl.product);
@@ -238,7 +256,7 @@ export function implementationProgress(impl) {
 }
 
 export const NOTE_TOKENS = [
-  { token: '{time}', label: 'Time', hint: '2:15 PM or 2:00-3:00 PM' },
+  { token: '{time}', label: 'Time', hint: '8am or 2-3:30pm' },
   { token: '{event}', label: 'Event', hint: 'Phone Call' },
   { token: '{notes}', label: 'Notes', hint: 'your extra notes' },
   { token: '{client}', label: 'Client', hint: 'Granite Ridge Paving' },

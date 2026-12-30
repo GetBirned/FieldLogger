@@ -186,6 +186,14 @@ export async function syncCalendar() {
   }
 }
 
+// The calendar page's refresh button: syncs now and says how it went.
+export async function refreshCalendar() {
+  if (ui.get().calendar?.syncing) return;
+  await syncCalendar();
+  if (ui.get().calendar?.status?.lastError) toast('Couldn\u2019t refresh your calendar. Settings \u2192 Calendar has the details.', { tone: 'error', icon: 'triangle-alert' });
+  else toast('Calendar refreshed', { icon: 'calendar-check' });
+}
+
 export async function loadCalendarStatus() {
   const { profile } = session.get();
   if (!profile) return null;
@@ -370,7 +378,7 @@ export function deleteClient(id) {
 // ----------------------------------------------------------------- implementations
 // A client's implementations: { id, product, done: { [milestoneId]: ISO date }, complete, completedAt, createdAt }.
 
-export const newImplementation = (product) => ({ id: uid('i'), product, done: {}, complete: false, completedAt: null, createdAt: now() });
+export const newImplementation = (product, scope = null) => ({ id: uid('i'), product, scope, done: {}, complete: false, completedAt: null, createdAt: now() });
 
 function patchImplementations(clientId, fn) {
   updateData((d) => ({
@@ -380,6 +388,8 @@ function patchImplementations(clientId, fn) {
 }
 
 export const addImplementation = (clientId, product) => patchImplementations(clientId, (list) => [...list, newImplementation(product)]);
+
+export const setTransformationScope = (clientId, implId, scope) => patchImplementations(clientId, (list) => list.map((i) => (i.id === implId ? { ...i, scope } : i)));
 
 // Entries logged against a removed implementation stay, just untagged.
 export function removeImplementation(clientId, implId) {
