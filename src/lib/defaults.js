@@ -4,7 +4,7 @@ export const APP_NAME = 'FieldLogger';
 // Bump DATA_VERSION whenever the shape of saved data changes, and add a MIGRATIONS step
 // that upgrades data from the version before. Steps run on load, after main.js has
 // snapshotted the data folder. Data from a newer FieldLogger opens read-only instead.
-export const DATA_VERSION = 12;
+export const DATA_VERSION = 13;
 
 const MIGRATIONS = {
   // 1.3.0 added implementations and customer codes to clients.
@@ -53,6 +53,8 @@ const MIGRATIONS = {
       return def?.shortName && !t.shortName && t.name === def.name ? { ...t, shortName: def.shortName } : t;
     }),
   }),
+  // 2.5 adds "Installed for ARR" checks to transformations (arrChecks: [{ id, at }]). Nothing to convert.
+  13: (d) => d,
 };
 
 export const dataVersionOf = (raw) => Number(raw?.version) || 1;

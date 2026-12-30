@@ -2,10 +2,10 @@
 import { html, useEffect, useMemo, useRef, useState } from '../lib/h.js';
 import {
   useSession, useUi, setUi, addClient, updateClient, deleteClient, saveContact, deleteContact, openLog, openEdit, confirmDialog, toast, copyText,
-  addImplementation, removeImplementation, toggleMilestone, setMilestoneDate, setImplementationComplete, newImplementation, setTelematicsStatus, setTransformationScope,
+  addImplementation, removeImplementation, toggleMilestone, setMilestoneDate, setImplementationComplete, newImplementation, setTelematicsStatus, setTransformationScope, addArrCheck, removeArrCheck,
 } from '../lib/store.js';
 import { ERP_LOGOS, ERP_SYSTEMS, IMPLEMENTATIONS, TRANSFORMATIONS, TRANSFORMATION_SCOPES, TRAINING_TYPES, TELEMATICS_SYSTEMS, TELEMATICS_STATUSES, APPXCHANGE_LOGO, PALETTE, implementationDef, implementationProgress, telematicsName, telematicsStatus, trainingType, workName, uid } from '../lib/defaults.js';
-import { dateKey, todayKey, parseKey, addDays, startOfWeek, combine, fmtHours, fmtDateLong, fmtDateShort, relativeTime } from '../lib/time.js';
+import { dateKey, todayKey, parseKey, addDays, startOfWeek, combine, fmtHours, fmtDateLong, fmtDateShort, fmtTime, relativeTime } from '../lib/time.js';
 import { entryImplementation, entryMinutes, entryTimeText, renderLine, totalMinutes } from '../lib/notes.js';
 import { processLogo, chooseImage } from '../lib/image.js';
 import { buildStatusUpdate } from '../lib/status.js';
@@ -585,6 +585,43 @@ function ScopePicker({ value, onChange }) {
     options=${TRANSFORMATION_SCOPES.map((x) => ({ value: x.id, label: x.short || x.name }))} />`;
 }
 
+// "Dec 30, 2026 at 2:15 PM"
+const fmtStamp = (iso, hour12) => `${new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })} at ${fmtTime(iso, hour12)}`;
+
+// "Installed for ARR" checks: one click records the current date and time. Newest first.
+function ArrChecks({ clientId, impl }) {
+  const { data } = useSession();
+  const { hour12 } = data.settings;
+  const checks = (impl.arrChecks || []).slice().sort((a, b) => new Date(b.at) - new Date(a.at));
+  const add = () => {
+    const check = addArrCheck(clientId, impl.id);
+    toast(`Installed for ARR · ${fmtStamp(check.at, hour12)}`, { icon: 'circle-check', action: { label: 'Undo', run: () => removeArrCheck(clientId, impl.id, check.id) } });
+  };
+  const remove = async (check) => {
+    const ok = await confirmDialog({ title: 'Remove this check?', message: `Installed for ARR, logged ${fmtStamp(check.at, hour12)}. The date and time can't be brought back.`, confirmLabel: 'Remove', danger: true });
+    if (ok) removeArrCheck(clientId, impl.id, check.id);
+  };
+  return html`<div class="arr">
+    <div class="arr-head">
+      <span class="arr-title">Installed for ARR</span>
+      <${Button} size="sm" icon="check" onClick=${add}>Log check<//>
+    </div>
+    ${checks.length === 0
+      ? html`<p class="arr-empty">No checks yet. Log check records the current date and time.</p>`
+      : html`<ul class="arr-list">${checks.map((x) => html`<li key=${x.id}>
+          <${Icon} name="circle-check" size=${15} /><span>${fmtStamp(x.at, hour12)}</span>
+          <${IconButton} icon="x" label="Remove check" size=${14} onClick=${() => remove(x)} />
+        </li>`)}</ul>`}
+  </div>`;
+}
+
+// What removing a piece of work would lose, e.g. "3 checked milestones and 1 Installed for ARR check".
+const lostWork = (impl) => {
+  const done = implementationProgress(impl).done;
+  const arr = (impl.arrChecks || []).length;
+  return [done && `${done} checked ${done === 1 ? 'milestone' : 'milestones'}`, arr && `${arr} Installed for ARR ${arr === 1 ? 'check' : 'checks'}`].filter(Boolean).join(' and ');
+};
+
 function ImplementationPanel({ client: c, impl, minutes }) {
   const def = implementationDef(impl.product);
   const p = implementationProgress(impl);
@@ -600,7 +637,7 @@ function ImplementationPanel({ client: c, impl, minutes }) {
   const remove = async () => {
     const ok = await confirmDialog({
       title: `Remove the ${label}?`,
-      message: p.done ? `Its ${p.done} checked ${p.done === 1 ? 'milestone' : 'milestones'} will be cleared. Your logged entries are not affected.` : 'Your logged entries are not affected.',
+      message: lostWork(impl) ? `This also clears ${lostWork(impl)}. Your logged entries are not affected.` : 'Your logged entries are not affected.',
       confirmLabel: 'Remove',
       danger: true,
     });
@@ -628,6 +665,7 @@ function ImplementationPanel({ client: c, impl, minutes }) {
     </header>
     ${!impl.complete && p.total > 0 && html`<${ProgressBar} done=${p.done} total=${p.total} />`}
     ${open && def.kind === 'transformation' && html`<div class="scope-row"><span>For</span><${ScopePicker} value=${impl.scope} onChange=${(v) => setTransformationScope(c.id, impl.id, v)} /></div>`}
+    ${open && def.kind === 'transformation' && html`<${ArrChecks} clientId=${c.id} impl=${impl} />`}
     ${open && !impl.complete && p.total === 0 && html`<p class="impl-no-milestones">Milestones for this ${def.kind === 'transformation' ? 'tier' : 'product'} aren't set up yet. Mark it complete when it's done.</p>`}
     ${open && p.total > 0 && html`<div class="milestones" style=${{ '--rows': Math.ceil(def.milestones.length / 2) }}>
       ${def.milestones.map((m) => {
@@ -736,12 +774,12 @@ export function ClientForm({ client, onClose, count = 0 }) {
     // Keep implementations whose product is still picked, add the newly picked ones.
     const existing = client?.implementations || [];
     const dropped = existing.filter((i) => !f.products.includes(i.product));
-    const withProgress = dropped.filter((i) => implementationProgress(i).done > 0);
+    const withProgress = dropped.filter((i) => lostWork(i));
     if (withProgress.length) {
       const names = [...new Set(withProgress.map((i) => implementationDef(i.product).name))].join(' and ');
       const ok = await confirmDialog({
         title: `Remove ${names}?`,
-        message: `Checked milestones for ${names} will be cleared. Your logged entries are not affected.`,
+        message: `This also clears ${withProgress.map((i) => `${lostWork(i)} (${implementationDef(i.product).name})`).join(', ')}. Your logged entries are not affected.`,
         confirmLabel: 'Remove',
         danger: true,
       });

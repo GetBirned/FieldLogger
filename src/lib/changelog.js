@@ -4,6 +4,14 @@
 
 export const CHANGELOG = [
   {
+    version: '2.5.0',
+    date: '2026-12-30',
+    title: 'Installed for ARR checks',
+    items: [
+      { kind: 'new', text: 'Each transformation has an Installed for ARR section: click Log check and it records that date and time. Every check stays in the list.' },
+    ],
+  },
+  {
     version: '2.4.1',
     date: '2026-12-30',
     title: 'Short names filled in',

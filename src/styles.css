@@ -1071,6 +1071,14 @@ input::-webkit-calendar-picker-indicator { opacity: 0.55; cursor: pointer; }
   box-shadow: 0 0 0 3px color-mix(in oklab, var(--tc) 18%, transparent), 0 8px 18px -12px var(--tc);
 }
 .scope-row { display: flex; align-items: center; gap: 10px; margin-top: 10px; font-size: 12.5px; color: var(--muted); }
+.arr { margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); }
+.arr-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.arr-title { font-size: 13px; font-weight: 620; }
+.arr-empty { margin: 4px 0 0; font-size: 12.5px; color: var(--muted); }
+.arr-list { list-style: none; margin: 6px 0 0; padding: 0; max-height: 190px; overflow-y: auto; }
+.arr-list li { display: flex; align-items: center; gap: 8px; min-height: 32px; font-size: 13px; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.arr-list li > .icon { flex: none; color: var(--ok); }
+.arr-list li > span { flex: 1; }
 .type-new { --tc: var(--accent-lift); border-style: dashed; color: var(--muted); }
 .type-new-icon { flex: none; display: grid; place-items: center; width: 28px; height: 28px; }
 .type-new-form { grid-column: 1 / -1; display: flex; gap: 6px; align-items: center; }

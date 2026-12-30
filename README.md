@@ -122,7 +122,7 @@ installer to the folder in `fieldlogger.updateFolder` in `package.json` (or pass
 | Track what's been entered | Tick the checkbox per line, or leave **Check off on copy** on |
 | Clients, POCs, notes | **Clients**: set a customer code (like WARD) and ERP system, add contacts (star one as POC), write notes, mark active/inactive |
 | Implementations | Pick Estimate, Track, Schedule, Maintain and/or Field Employee for a client, tick off each one's milestones on the client page (click a milestone's date to change it), and **Mark complete** when it's done |
-| Transformations | Add a Tier 1, 2 or 3 transformation to a client (in the client form or the **Transformations** card on the client page), choose Estimate, OPS or Both, and **Mark complete** when it's done |
+| Transformations | Add a Tier 1, 2 or 3 transformation to a client (in the client form or the **Transformations** card on the client page), choose Estimate, OPS or Both, click **Log check** under Installed for ARR to record the date and time, and **Mark complete** when it's done |
 | Training | On the client page, **Training → Add** records Estimate or Track University and 1-on-1 training (Track, Schedule, Maintain, Estimate, TBC) with the hours purchased |
 | Telematics | On the client page, **Telematics → Add** picks VisionLink (CAT), Komatsu, JDLink (John Deere), Verizon or any system you type in; the **App Xchange** switch shows its logo for clients who use it. Click a system’s status to mark it Not started, Waiting on credentials, Connected or Verified |
 | Add your own action | Click **New action** in Log Action and name it, or use **Settings → Action types** to choose its icon, color and duration |

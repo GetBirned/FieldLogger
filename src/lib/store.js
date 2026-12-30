@@ -389,6 +389,15 @@ function patchImplementations(clientId, fn) {
 
 export const addImplementation = (clientId, product) => patchImplementations(clientId, (list) => [...list, newImplementation(product)]);
 
+// "Installed for ARR" checks on a transformation, each stamped with the moment it was logged.
+export function addArrCheck(clientId, implId) {
+  const check = { id: uid('r'), at: now() };
+  patchImplementations(clientId, (list) => list.map((i) => (i.id === implId ? { ...i, arrChecks: [...(i.arrChecks || []), check] } : i)));
+  return check;
+}
+
+export const removeArrCheck = (clientId, implId, checkId) => patchImplementations(clientId, (list) => list.map((i) => (i.id === implId ? { ...i, arrChecks: (i.arrChecks || []).filter((x) => x.id !== checkId) } : i)));
+
 export const setTransformationScope = (clientId, implId, scope) => patchImplementations(clientId, (list) => list.map((i) => (i.id === implId ? { ...i, scope } : i)));
 
 // Entries logged against a removed implementation stay, just untagged.
