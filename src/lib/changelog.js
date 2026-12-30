@@ -4,6 +4,15 @@
 
 export const CHANGELOG = [
   {
+    version: '2.5.1',
+    date: '2026-12-30',
+    title: 'Lighter on your computer',
+    items: [
+      { kind: 'improved', text: 'FieldLogger now uses almost no processor time while it sits open. The background glow, the dot on the current-time line and the running timer’s red dot no longer move.' },
+      { kind: 'improved', text: 'A smaller install.' },
+    ],
+  },
+  {
     version: '2.5.0',
     date: '2026-12-30',
     title: 'Installed for ARR checks',

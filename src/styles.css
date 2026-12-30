@@ -178,14 +178,14 @@ code {
 
 /* ------------------------------------------------------------------ aurora */
 
+/* The glow stays still on purpose: moving it behind the blurred panels redraws the window
+   nonstop and kept a quarter of a CPU core busy while idle. */
 .aurora { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; transition: opacity 0.6s var(--ease); }
 [data-aurora='off'] .aurora { opacity: 0; }
 .aurora span { position: absolute; border-radius: 50%; opacity: var(--aurora-o); }
-.aurora span:nth-child(1) { width: 70vmax; height: 70vmax; left: -22vmax; bottom: -38vmax; background: radial-gradient(circle, var(--accent-lift) 0%, transparent 62%); animation: drift1 26s ease-in-out infinite alternate; }
-.aurora span:nth-child(2) { width: 55vmax; height: 55vmax; left: 30vw; top: 28vh; background: radial-gradient(circle, var(--accent-2) 0%, transparent 62%); opacity: calc(var(--aurora-o) * 0.75); animation: drift2 32s ease-in-out infinite alternate; }
-.aurora span:nth-child(3) { width: 40vmax; height: 40vmax; right: -12vmax; bottom: -10vmax; background: radial-gradient(circle, var(--accent-3) 0%, transparent 62%); opacity: calc(var(--aurora-o) * 0.6); animation: drift1 38s ease-in-out infinite alternate-reverse; }
-@keyframes drift1 { to { transform: translate(6vmax, -4vmax) scale(1.08); } }
-@keyframes drift2 { to { transform: translate(-8vmax, 5vmax) scale(0.94); } }
+.aurora span:nth-child(1) { width: 70vmax; height: 70vmax; left: -22vmax; bottom: -38vmax; background: radial-gradient(circle, var(--accent-lift) 0%, transparent 62%); }
+.aurora span:nth-child(2) { width: 55vmax; height: 55vmax; left: 30vw; top: 28vh; background: radial-gradient(circle, var(--accent-2) 0%, transparent 62%); opacity: calc(var(--aurora-o) * 0.75); }
+.aurora span:nth-child(3) { width: 40vmax; height: 40vmax; right: -12vmax; bottom: -10vmax; background: radial-gradient(circle, var(--accent-3) 0%, transparent 62%); opacity: calc(var(--aurora-o) * 0.6); }
 
 .splash { height: 100%; display: grid; place-items: center; }
 .splash-dot { width: 14px; height: 14px; border-radius: 50%; background: var(--accent); animation: pulse 1s ease-in-out infinite; }
@@ -954,7 +954,7 @@ input::-webkit-calendar-picker-indicator { opacity: 0.55; cursor: pointer; }
 .tg-ghost-dur { font-weight: 560; opacity: 0.8; }
 
 .now-line { position: absolute; left: -1px; right: 0; height: 2px; background: var(--accent-lift); z-index: 5; pointer-events: none; box-shadow: 0 0 10px var(--accent-glow); }
-.now-dot { position: absolute; left: -6px; top: -5px; width: 12px; height: 12px; border-radius: 50%; background: var(--accent-lift); box-shadow: 0 0 0 3px var(--surface), 0 0 14px var(--accent-lift); animation: pulse 2s ease-in-out infinite; }
+.now-dot { position: absolute; left: -6px; top: -5px; width: 12px; height: 12px; border-radius: 50%; background: var(--accent-lift); box-shadow: 0 0 0 3px var(--surface), 0 0 14px var(--accent-lift); }
 @keyframes pulse { 50% { box-shadow: 0 0 0 3px var(--surface), 0 0 0 7px var(--accent-soft); } }
 
 .month { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 0 12px 12px; }
@@ -1168,8 +1168,7 @@ input::-webkit-calendar-picker-indicator { opacity: 0.55; cursor: pointer; }
   box-shadow: 0 6px 20px -12px var(--tc), var(--inset);
   animation: rise 0.35s var(--ease);
 }
-.timer-pulse { width: 8px; height: 8px; border-radius: 50%; background: #ef4444; box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.5); animation: rec 1.6s infinite; }
-@keyframes rec { 70% { box-shadow: 0 0 0 7px rgba(239, 68, 68, 0); } 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); } }
+.timer-pulse { width: 8px; height: 8px; border-radius: 50%; background: #ef4444; box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.25); }
 .timer-text { display: flex; flex-direction: column; line-height: 1.15; max-width: 160px; }
 .timer-name { font-weight: 650; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .timer-client { font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

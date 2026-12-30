@@ -1,7 +1,8 @@
 // Google Calendar sync for the main process. Reads a calendar's "secret address in iCal
 // format" (read-only, no sign-in) and turns it into meeting occurrences for a date window.
 // Only titles, times, locations and attendee emails are used; descriptions are ignored.
-const ICAL = require('ical.js');
+// Loaded the first time a calendar is read, so launches without one skip it.
+let ICAL = null;
 
 // Google's secret addresses look like
 // https://calendar.google.com/calendar/ical/<calendar id>/private-<key>/basic.ics
@@ -36,6 +37,7 @@ const emailOf = (value) => String(value || '').replace(/^mailto:/i, '').trim().t
 // Meetings between `from` and `to` (Dates). Recurring meetings are expanded, moved or edited
 // occurrences use their own details, and cancelled, declined and all-day items are skipped.
 function occurrences(icsText, from, to, owner = '') {
+  ICAL ||= require('ical.js');
   const root = new ICAL.Component(ICAL.parse(icsText));
   for (const tz of root.getAllSubcomponents('vtimezone')) ICAL.TimezoneService.register(tz);
   const vevents = root.getAllSubcomponents('vevent');

@@ -40,6 +40,7 @@ meetings show as dashed suggestions; logging one stores its `calendarKey` on the
 
 ## Conventions and decisions
 
+- No endless CSS animations on anything that stays on screen (glow, now line, timer dot): they redraw the window constantly and burn CPU while idle.
 - All colors derive from theme tokens and `--accent` (plus an optional exact `--accent-2` for brand palettes).
   Use `--accent-lift` for lines and dots and `--accent-text` for text, so dark brand colors stay readable.
 - Brand palettes: Trimble (#0063a3/#004f83, Yellow #fbad26, Gray #252a2e dark mode) and B2W (#982017/#7a0b0a).
