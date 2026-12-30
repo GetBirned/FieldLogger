@@ -192,7 +192,7 @@ function ActionTypes({ data }) {
           <${TypeBadge} type=${t} size=${34} />
           <div class="type-row-text">
             <span class="type-row-name">${t.name} ${t.archived && html`<span class="badge badge-muted">Hidden</span>`}</span>
-            <span class="muted">${t.minutes ? `Typically ${t.minutes} min` : 'No default time'} · used ${usage[t.id] || 0}×${t.milestone ? ` · counts toward ${milestoneName(t.milestone)}` : ''}</span>
+            <span class="muted">${t.minutes ? `Typically ${t.minutes} min` : 'No default time'} · used ${usage[t.id] || 0}×${t.shortName ? ` · “${t.shortName}” in notes` : ''}${t.milestone ? ` · counts toward ${milestoneName(t.milestone)}` : ''}</span>
           </div>
           ${t.archived
             ? html`<${Button} size="sm" icon="eye" onClick=${() => saveActionType({ ...t, archived: false })}>Show<//>`
@@ -208,13 +208,13 @@ function ActionTypes({ data }) {
 
 function TypeEditor({ type, count, onClose }) {
   const [f, setF] = useState(() => ({
-    id: type?.id || uid('a'), name: type?.name || '', icon: type?.icon || 'sparkles', color: type?.color || PALETTE[count % PALETTE.length],
+    id: type?.id || uid('a'), name: type?.name || '', shortName: type?.shortName || '', icon: type?.icon || 'sparkles', color: type?.color || PALETTE[count % PALETTE.length],
     minutes: type?.minutes ?? 30, milestone: type?.milestone || '', archived: type?.archived || false,
   }));
   const [error, setError] = useState('');
   const save = () => {
     if (!f.name.trim()) return setError('Give it a name.');
-    saveActionType({ ...f, name: f.name.trim(), minutes: Math.max(0, Number(f.minutes) || 0), milestone: f.milestone || null });
+    saveActionType({ ...f, name: f.name.trim(), shortName: f.shortName.trim(), minutes: Math.max(0, Number(f.minutes) || 0), milestone: f.milestone || null });
     toast(type ? 'Action type saved' : `Added “${f.name.trim()}”`, { icon: 'circle-check' });
     onClose();
   };
@@ -225,6 +225,9 @@ function TypeEditor({ type, count, onClose }) {
         <${TypeBadge} type=${f} size=${52} />
         <${Field} label="Name" error=${error} class="grow"><input class="input input-lg" value=${f.name} onInput=${(e) => { setF({ ...f, name: e.currentTarget.value }); setError(''); }} placeholder="e.g. Report Review" autofocus /><//>
       </div>
+      <${Field} label="Short name for notes" hint=${`Optional. Your note line will read “8am: ${f.shortName.trim() || f.name.trim() || 'Report Review'}”. The full name still shows everywhere else.`}>
+        <input class="input" value=${f.shortName} maxlength="40" onInput=${(e) => setF({ ...f, shortName: e.currentTarget.value })} placeholder="e.g. DB Pop" style=${{ maxWidth: '320px' }} />
+      <//>
       <${Field} label="Typical duration (minutes)" hint="Pre-fills 'time spent' when you log this action. Use 0 for none.">
         <input class="input" type="number" min="0" max="720" step="5" value=${f.minutes} onInput=${(e) => setF({ ...f, minutes: e.currentTarget.value })} style=${{ maxWidth: '160px' }} />
       <//>

@@ -126,6 +126,7 @@ installer to the folder in `fieldlogger.updateFolder` in `package.json` (or pass
 | Training | On the client page, **Training → Add** records Estimate or Track University and 1-on-1 training (Track, Schedule, Maintain, Estimate, TBC) with the hours purchased |
 | Telematics | On the client page, **Telematics → Add** picks VisionLink (CAT), Komatsu, JDLink (John Deere), Verizon or any system you type in; the **App Xchange** switch shows its logo for clients who use it. Click a system’s status to mark it Not started, Waiting on credentials, Connected or Verified |
 | Add your own action | Click **New action** in Log Action and name it, or use **Settings → Action types** to choose its icon, color and duration |
+| Shorten an action in your notes | **Settings → Action types**, edit the action and fill in **Short name for notes** (like DB Pop) |
 | Milestones from logged work | Link an action type to a milestone in **Settings → Action types**; logging it against an implementation offers to tick that milestone |
 | Client logos | Click (or drop an image on) the client's tile, or paste one with `Ctrl+V` in Edit client. The logo then shows in Log Action, on the calendar and in Notes |
 | Engagement link | Paste the client's Salesforce DX engagement URL in **Edit client** to get an **Open engagement** button on the client page and in Notes |

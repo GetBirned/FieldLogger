@@ -19,7 +19,7 @@ export function renderLine(entry, { type, client, settings }) {
   const minutes = entryMinutes(entry);
   const values = {
     time: fmtShortTime(entry.start, entry.end, settings?.hour12 !== false),
-    event: type?.name || 'Action',
+    event: type?.shortName || type?.name || 'Action',
     notes: (entry.notes || '').replace(/\s*\n+\s*/g, '; ').trim(),
     client: client?.name || 'Internal',
     project: client?.kantataProject || client?.name || 'Internal',

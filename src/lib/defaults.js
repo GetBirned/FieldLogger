@@ -4,7 +4,7 @@ export const APP_NAME = 'FieldLogger';
 // Bump DATA_VERSION whenever the shape of saved data changes, and add a MIGRATIONS step
 // that upgrades data from the version before. Steps run on load, after main.js has
 // snapshotted the data folder. Data from a newer FieldLogger opens read-only instead.
-export const DATA_VERSION = 10;
+export const DATA_VERSION = 11;
 
 const MIGRATIONS = {
   // 1.3.0 added implementations and customer codes to clients.
@@ -42,6 +42,8 @@ const MIGRATIONS = {
   // 2.3 adds an optional scope (estimate, ops or both) to each transformation. Nothing to convert:
   // ones without a scope just ask for it.
   10: (d) => d,
+  // 2.4 adds an optional shortName to action types, used in note lines. Nothing to convert.
+  11: (d) => d,
 };
 
 export const dataVersionOf = (raw) => Number(raw?.version) || 1;
@@ -257,7 +259,7 @@ export function implementationProgress(impl) {
 
 export const NOTE_TOKENS = [
   { token: '{time}', label: 'Time', hint: '8am or 2-3:30pm' },
-  { token: '{event}', label: 'Event', hint: 'Phone Call' },
+  { token: '{event}', label: 'Event', hint: 'Phone Call, or its short name' },
   { token: '{notes}', label: 'Notes', hint: 'your extra notes' },
   { token: '{client}', label: 'Client', hint: 'Granite Ridge Paving' },
   { token: '{project}', label: 'Project', hint: 'GRP - Implementation' },

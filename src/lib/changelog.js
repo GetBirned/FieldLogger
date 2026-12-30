@@ -4,6 +4,14 @@
 
 export const CHANGELOG = [
   {
+    version: '2.4.0',
+    date: '2026-12-30',
+    title: 'Short action names',
+    items: [
+      { kind: 'new', text: 'Give any action a short name for your note lines, like “DB Pop” for Database Population. Set it in Settings → Action types; the full name still shows everywhere else.' },
+    ],
+  },
+  {
     version: '2.3.0',
     date: '2026-12-30',
     title: 'Shorter times, calendar refresh and transformation details',
