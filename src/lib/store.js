@@ -325,6 +325,8 @@ export function addClient(fields) {
     kantataProject: '',
     customerCode: '',
     training: [],
+    telematics: [],
+    appXchange: false,
     implementations: [],
     startDate: '',
     goLiveDate: '',

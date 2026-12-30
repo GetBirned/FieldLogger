@@ -4,7 +4,7 @@ import {
   useSession, useUi, setUi, addClient, updateClient, deleteClient, saveContact, deleteContact, openLog, openEdit, confirmDialog, toast, copyText,
   addImplementation, removeImplementation, toggleMilestone, setMilestoneDate, setImplementationComplete, newImplementation,
 } from '../lib/store.js';
-import { ERP_LOGOS, ERP_SYSTEMS, IMPLEMENTATIONS, TRANSFORMATIONS, TRAINING_TYPES, PALETTE, implementationDef, implementationProgress, trainingType, uid } from '../lib/defaults.js';
+import { ERP_LOGOS, ERP_SYSTEMS, IMPLEMENTATIONS, TRANSFORMATIONS, TRAINING_TYPES, TELEMATICS_SYSTEMS, APPXCHANGE_LOGO, PALETTE, implementationDef, implementationProgress, telematicsName, trainingType, uid } from '../lib/defaults.js';
 import { dateKey, todayKey, parseKey, addDays, startOfWeek, combine, fmtHours, fmtDateLong, fmtDateShort, relativeTime } from '../lib/time.js';
 import { entryImplementation, entryMinutes, entryTimeText, renderLine, totalMinutes } from '../lib/notes.js';
 import { processLogo, chooseImage } from '../lib/image.js';
@@ -326,6 +326,7 @@ function ClientDetail({ client: c, data }) {
         </div>
 
         <${TrainingCard} client=${c} />
+        <${TelematicsCard} client=${c} />
         <${ClientNotes} client=${c} />
       </div>
     </div>
@@ -450,6 +451,91 @@ function TrainingEditor({ client: c, onClose }) {
         </div>`;
       })}
       ${error && html`<div class="field-error">${error}</div>`}
+    </div>
+  <//>`;
+}
+
+// Telematics systems the client uses, and whether they're on App Xchange.
+function TelematicsCard({ client: c }) {
+  const [editing, setEditing] = useState(false);
+  const list = c.telematics || [];
+  return html`<div class="card">
+    <div class="card-head"><h3><${Icon} name="truck" size=${17} /> Telematics</h3>
+      <${Button} size="sm" variant="ghost" icon=${list.length ? 'pencil' : 'plus'} onClick=${() => setEditing(true)}>${list.length ? 'Edit' : 'Add'}<//>
+    </div>
+    ${list.length === 0
+      ? html`<p class="card-empty">Add the telematics systems ${c.name} uses, like VisionLink or JDLink.</p>`
+      : html`<ul class="training-list">${list.map((t) => html`<li key=${t.id}><span class="training-name">${telematicsName(t)}</span></li>`)}</ul>`}
+    <div class="appx-row">
+      <${Switch} checked=${c.appXchange} onChange=${(on) => updateClient(c.id, { appXchange: on })}
+        label=${c.appXchange ? html`<span class="appx-badge"><img src=${APPXCHANGE_LOGO} alt="App Xchange" draggable="false" /></span>` : 'App Xchange'}
+        hint=${c.appXchange ? null : 'Not enabled'} />
+    </div>
+    ${editing && html`<${TelematicsEditor} client=${c} onClose=${() => setEditing(false)} />`}
+  </div>`;
+}
+
+const sameName = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
+
+function TelematicsEditor({ client: c, onClose }) {
+  const { data } = useSession();
+  const keyOf = (t) => (t.type === 'custom' ? `custom:${t.name.toLowerCase()}` : t.type);
+  const [picked, setPicked] = useState(() => new Set((c.telematics || []).map(keyOf)));
+  // Systems typed in for any client are offered for all of them.
+  const [custom, setCustom] = useState(() => {
+    const names = [];
+    for (const t of [c, ...data.clients].flatMap((x) => x.telematics || [])) {
+      if (t.type === 'custom' && !names.some((n) => sameName(n, t.name))) names.push(t.name);
+    }
+    return names;
+  });
+  const [draft, setDraft] = useState('');
+  const options = (names) => [...TELEMATICS_SYSTEMS.map((t) => ({ type: t.id, name: t.name })), ...names.map((name) => ({ type: 'custom', name }))];
+  const toggle = (key) => setPicked((p) => {
+    const next = new Set(p);
+    if (!next.delete(key)) next.add(key);
+    return next;
+  });
+  // Selects the typed name, adding it to the list unless it's already there.
+  const withDraft = () => {
+    const name = draft.trim();
+    if (!name) return { names: custom, keys: picked };
+    const match = options(custom).find((o) => sameName(o.name, name));
+    return { names: match ? custom : [...custom, name], keys: new Set([...picked, keyOf(match || { type: 'custom', name })]) };
+  };
+  const addDraft = () => {
+    const next = withDraft();
+    setCustom(next.names);
+    setPicked(next.keys);
+    setDraft('');
+  };
+  const save = () => {
+    const { names, keys } = withDraft(); // include a name typed but not added yet
+    const existing = Object.fromEntries((c.telematics || []).map((t) => [keyOf(t), t]));
+    const telematics = options(names).filter((o) => keys.has(keyOf(o))).map((o) => existing[keyOf(o)] || { id: uid('s'), ...o });
+    updateClient(c.id, { telematics });
+    toast('Telematics saved', { icon: 'truck' });
+    onClose();
+  };
+  return html`<${Modal} title="Telematics" subtitle=${c.name} icon="truck" onClose=${onClose} width=${520}
+    footer=${html`<${Button} variant="ghost" onClick=${onClose}>Cancel<//><${Button} variant="primary" icon="check" onClick=${save}>Save telematics<//>`}>
+    <div class="training-editor" onKeyDown=${(e) => e.key === 'Enter' && e.ctrlKey && save()}>
+      ${options(custom).map((o) => {
+        const key = keyOf(o);
+        const on = picked.has(key);
+        return html`<div key=${key} class=${cx('training-row', on && 'is-on')}>
+          <button type="button" class="training-toggle" onClick=${() => toggle(key)} aria-pressed=${on}>
+            <span class=${cx('check', on && 'is-on')}><${Icon} name="check" size=${13} stroke=${3} /></span>
+            <span>${o.name}</span>
+          </button>
+        </div>`;
+      })}
+      <div class="telematics-add">
+        <input class="input" value=${draft} placeholder="Add another system" aria-label="Add another system" maxlength="60"
+          onInput=${(e) => setDraft(e.currentTarget.value)}
+          onKeyDown=${(e) => { if (e.key === 'Enter' && !e.ctrlKey) { e.preventDefault(); addDraft(); } }} />
+        <${Button} icon="plus" onClick=${addDraft} disabled=${!draft.trim()}>Add<//>
+      </div>
     </div>
   <//>`;
 }

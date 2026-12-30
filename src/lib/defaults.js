@@ -4,7 +4,7 @@ export const APP_NAME = 'FieldLogger';
 // Bump DATA_VERSION whenever the shape of saved data changes, and add a MIGRATIONS step
 // that upgrades data from the version before. Steps run on load, after main.js has
 // snapshotted the data folder. Data from a newer FieldLogger opens read-only instead.
-export const DATA_VERSION = 7;
+export const DATA_VERSION = 8;
 
 const MIGRATIONS = {
   // 1.3.0 added implementations and customer codes to clients.
@@ -34,6 +34,8 @@ const MIGRATIONS = {
   6: (d) => d,
   // 2.0 adds the training each client purchased.
   7: (d) => ({ ...d, clients: (d.clients || []).map((c) => ({ training: [], ...c })) }),
+  // 2.1 adds each client's telematics systems and whether they use App Xchange.
+  8: (d) => ({ ...d, clients: (d.clients || []).map((c) => ({ telematics: [], appXchange: false, ...c })) }),
 };
 
 export const dataVersionOf = (raw) => Number(raw?.version) || 1;
@@ -200,6 +202,18 @@ export const TRAINING_TYPES = [
 ];
 export const trainingType = (id) => TRAINING_TYPES.find((t) => t.id === id) || { id, name: 'Other training', hours: false };
 
+// Telematics systems offered for every client. Clients store client.telematics: [{ id, type, name }],
+// where anything typed in by hand has type 'custom' and its own name.
+export const TELEMATICS_SYSTEMS = [
+  { id: 'visionlink', name: 'VisionLink (CAT)' },
+  { id: 'komatsu', name: 'Komatsu' },
+  { id: 'jdlink', name: 'JDLink (John Deere)' },
+  { id: 'verizon', name: 'Verizon' },
+];
+export const telematicsName = (t) => TELEMATICS_SYSTEMS.find((x) => x.id === t.type)?.name || t.name || 'Other system';
+// White artwork, so always show it on a dark background (.appx-badge).
+export const APPXCHANGE_LOGO = '../assets/appxchange.png';
+
 export const milestoneName = (id) => [MILESTONES, ...TRANSFORMATIONS.map((t) => t.milestones)].flat().find((m) => m.id === id)?.name || '';
 
 // An unknown product (e.g. data from a newer version) shows as such rather than as Estimate.
@@ -278,7 +292,7 @@ export function normalizeData(raw, profile) {
     version: newer ? dataVersionOf(raw) : DATA_VERSION,
     settings: { ...DEFAULT_SETTINGS, ...(raw.settings || {}) },
     actionTypes: Array.isArray(raw.actionTypes) && raw.actionTypes.length ? raw.actionTypes : base.actionTypes,
-    clients: Array.isArray(raw.clients) ? raw.clients.map((c) => ({ contacts: [], notes: '', active: true, implementations: [], training: [], ...c })) : [],
+    clients: Array.isArray(raw.clients) ? raw.clients.map((c) => ({ contacts: [], notes: '', active: true, implementations: [], training: [], telematics: [], appXchange: false, ...c })) : [],
     entries: Array.isArray(raw.entries) ? raw.entries.filter((e) => e && e.start) : [],
     timer: raw.timer && raw.timer.start ? raw.timer : null,
     calendarDismissed: raw.calendarDismissed && typeof raw.calendarDismissed === 'object' ? raw.calendarDismissed : {},

@@ -4,6 +4,16 @@
 
 export const CHANGELOG = [
   {
+    version: '2.1.0',
+    date: '2026-12-30',
+    title: 'Telematics',
+    items: [
+      { kind: 'new', text: 'Telematics on each client page: pick VisionLink (CAT), Komatsu, JDLink (John Deere) or Verizon, or add any other system. Ones you add are offered for your other clients too.' },
+      { kind: 'new', text: 'Switch App Xchange on for clients who use it, and its logo shows on their Telematics card.' },
+      { kind: 'improved', text: 'Status updates include the client’s telematics systems and App Xchange.' },
+    ],
+  },
+  {
     version: '2.0.0',
     date: '2026-10-21',
     title: 'FieldLogger 2.0',

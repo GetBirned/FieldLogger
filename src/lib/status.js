@@ -1,5 +1,5 @@
 // One-click client status update: a plain-text summary ready to paste into an email or chat.
-import { implementationDef, implementationProgress, trainingType } from './defaults.js';
+import { implementationDef, implementationProgress, telematicsName, trainingType } from './defaults.js';
 import { entryMinutes } from './notes.js';
 import { addDays, dateKey, fmtDateLong, fmtDateShort, fmtDuration, fmtHours, parseKey, startOfWeek } from './time.js';
 
@@ -52,6 +52,13 @@ export function buildStatusUpdate(client, data, now = new Date()) {
   if (training.length) {
     lines.push('');
     lines.push(`Training: ${training.join(' · ')}`);
+  }
+
+  const telematics = (client.telematics || []).map(telematicsName);
+  if (client.appXchange) telematics.push('App Xchange enabled');
+  if (telematics.length) {
+    if (!training.length) lines.push('');
+    lines.push(`Telematics: ${telematics.join(' · ')}`);
   }
 
   const weekMinutes = entries.filter((e) => new Date(e.start).getTime() >= weekStart).reduce((n, e) => n + entryMinutes(e), 0);

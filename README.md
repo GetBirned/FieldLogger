@@ -124,6 +124,7 @@ installer to the folder in `fieldlogger.updateFolder` in `package.json` (or pass
 | Implementations | Pick Estimate, Track, Schedule, Maintain and/or Field Employee for a client, tick off each one's milestones on the client page (click a milestone's date to change it), and **Mark complete** when it's done |
 | Transformations | Add a Tier 1, 2 or 3 transformation to a client (in the client form or the **Transformations** card on the client page) and **Mark complete** when it's done |
 | Training | On the client page, **Training → Add** records Estimate or Track University and 1-on-1 training (Track, Schedule, Maintain, Estimate, TBC) with the hours purchased |
+| Telematics | On the client page, **Telematics → Add** picks VisionLink (CAT), Komatsu, JDLink (John Deere), Verizon or any system you type in; the **App Xchange** switch shows its logo for clients who use it |
 | Milestones from logged work | Link an action type to a milestone in **Settings → Action types**; logging it against an implementation offers to tick that milestone |
 | Client logos | Click (or drop an image on) the client's tile, or paste one with `Ctrl+V` in Edit client. The logo then shows in Log Action, on the calendar and in Notes |
 | Engagement link | Paste the client's Salesforce DX engagement URL in **Edit client** to get an **Open engagement** button on the client page and in Notes |
