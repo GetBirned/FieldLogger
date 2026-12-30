@@ -2,9 +2,9 @@
 import { html, useEffect, useMemo, useRef, useState } from '../lib/h.js';
 import {
   useSession, useUi, setUi, addClient, updateClient, deleteClient, saveContact, deleteContact, openLog, openEdit, confirmDialog, toast, copyText,
-  addImplementation, removeImplementation, toggleMilestone, setMilestoneDate, setImplementationComplete, newImplementation,
+  addImplementation, removeImplementation, toggleMilestone, setMilestoneDate, setImplementationComplete, newImplementation, setTelematicsStatus,
 } from '../lib/store.js';
-import { ERP_LOGOS, ERP_SYSTEMS, IMPLEMENTATIONS, TRANSFORMATIONS, TRAINING_TYPES, TELEMATICS_SYSTEMS, APPXCHANGE_LOGO, PALETTE, implementationDef, implementationProgress, telematicsName, trainingType, uid } from '../lib/defaults.js';
+import { ERP_LOGOS, ERP_SYSTEMS, IMPLEMENTATIONS, TRANSFORMATIONS, TRAINING_TYPES, TELEMATICS_SYSTEMS, TELEMATICS_STATUSES, APPXCHANGE_LOGO, PALETTE, implementationDef, implementationProgress, telematicsName, telematicsStatus, trainingType, uid } from '../lib/defaults.js';
 import { dateKey, todayKey, parseKey, addDays, startOfWeek, combine, fmtHours, fmtDateLong, fmtDateShort, relativeTime } from '../lib/time.js';
 import { entryImplementation, entryMinutes, entryTimeText, renderLine, totalMinutes } from '../lib/notes.js';
 import { processLogo, chooseImage } from '../lib/image.js';
@@ -465,7 +465,7 @@ function TelematicsCard({ client: c }) {
     </div>
     ${list.length === 0
       ? html`<p class="card-empty">Add the telematics systems ${c.name} uses, like VisionLink or JDLink.</p>`
-      : html`<ul class="training-list">${list.map((t) => html`<li key=${t.id}><span class="training-name">${telematicsName(t)}</span></li>`)}</ul>`}
+      : html`<ul class="training-list telematics-list">${list.map((t) => html`<li key=${t.id}><span class="training-name">${telematicsName(t)}</span><${TelematicsStatus} clientId=${c.id} system=${t} /></li>`)}</ul>`}
     <div class="appx-row">
       <${Switch} checked=${c.appXchange} onChange=${(on) => updateClient(c.id, { appXchange: on })}
         label=${c.appXchange ? html`<span class="appx-badge"><img src=${APPXCHANGE_LOGO} alt="App Xchange" draggable="false" /></span>` : 'App Xchange'}
@@ -473,6 +473,22 @@ function TelematicsCard({ client: c }) {
     </div>
     ${editing && html`<${TelematicsEditor} client=${c} onClose=${() => setEditing(false)} />`}
   </div>`;
+}
+
+// A system's connection status: a pill that opens the list of statuses.
+function TelematicsStatus({ clientId, system: t }) {
+  const status = telematicsStatus(t);
+  const tip = status && t.statusDate ? `Since ${fmtDateShort(parseKey(t.statusDate))}` : null;
+  return html`<${Menu}
+    trigger=${({ open, toggle }) => html`<button type="button" class=${cx('tele-status', status && `is-${status.id}`)} onClick=${toggle}
+      aria-haspopup="true" aria-expanded=${open} aria-label=${`${telematicsName(t)} status: ${status ? status.name : 'not set'}`} data-tip=${open ? null : tip}>
+      <span>${status ? status.name : 'Set status'}</span><${Icon} name="chevron-down" size=${13} />
+    </button>`}
+    items=${[
+      ...TELEMATICS_STATUSES.map((s) => ({ label: s.name, icon: s.id === status?.id ? 'check' : 'circle', run: () => setTelematicsStatus(clientId, t.id, s.id) })),
+      status && '-',
+      status && { label: 'Clear status', icon: 'x', run: () => setTelematicsStatus(clientId, t.id, null) },
+    ]} />`;
 }
 
 const sameName = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();

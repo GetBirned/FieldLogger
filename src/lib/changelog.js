@@ -4,6 +4,15 @@
 
 export const CHANGELOG = [
   {
+    version: '2.2.0',
+    date: '2026-12-30',
+    title: 'Telematics connection status',
+    items: [
+      { kind: 'new', text: 'Set where each telematics system stands, right on the client’s Telematics card: Not started, Waiting on credentials, Connected or Verified. Hover over a status to see since when.' },
+      { kind: 'improved', text: 'Status updates say where each telematics connection stands.' },
+    ],
+  },
+  {
     version: '2.1.0',
     date: '2026-12-30',
     title: 'Telematics',

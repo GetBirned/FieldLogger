@@ -348,6 +348,16 @@ export function addClient(fields) {
 
 export const updateClient = (id, patch) => updateData((d) => ({ ...d, clients: patchList(d.clients, id, patch) }));
 
+// Status of one telematics system, with the day it changed. null clears it.
+export const setTelematicsStatus = (clientId, systemId, status) => updateData((d) => ({
+  ...d,
+  clients: d.clients.map((c) => (c.id !== clientId ? c : {
+    ...c,
+    telematics: (c.telematics || []).map((t) => (t.id !== systemId || (t.status || null) === status ? t : { ...t, status, statusDate: status ? todayKey() : null })),
+    updatedAt: now(),
+  })),
+}));
+
 export function deleteClient(id) {
   updateData((d) => ({
     ...d,

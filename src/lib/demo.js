@@ -13,7 +13,7 @@ const svgUrl = (svg) => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(s
 
 const CLIENTS = [
   {
-    name: 'Granite Ridge Paving', code: 'GRPV', color: '#f97316', kantataProject: 'GRP - B2W Estimate & Track Implementation', impls: [['estimate', 6], ['track', 3]], training: [['estimate-university'], ['1on1-estimate', 8]], telematics: ['visionlink', 'jdlink', 'Samsara'], appXchange: true,
+    name: 'Granite Ridge Paving', code: 'GRPV', color: '#f97316', kantataProject: 'GRP - B2W Estimate & Track Implementation', impls: [['estimate', 6], ['track', 3]], training: [['estimate-university'], ['1on1-estimate', 8]], telematics: [['visionlink', 'verified'], ['jdlink', 'waiting'], ['Samsara']], appXchange: true,
     logo: DEMO_LOGOS.granite, engagement: 'https://example.com/engagements/granite-ridge',
     location: 'Boise, ID', erp: 'Vista', website: 'https://example.com', start: -34, golive: 41,
     notes: 'Estimating team of 6. Wants bid item templates mirrored from their old spreadsheets.\nPrimary pain point: equipment rate tables.',
@@ -101,9 +101,9 @@ export function buildDemoData(actionTypes) {
     kantataProject: c.kantataProject,
     customerCode: c.code,
     training: (c.training || []).map(([type, hours]) => ({ id: uid('t'), type, hours: hours ?? null })),
-    telematics: (c.telematics || []).map((t) => {
+    telematics: (c.telematics || []).map(([t, status]) => {
       const known = TELEMATICS_SYSTEMS.find((x) => x.id === t);
-      return { id: uid('s'), type: known ? t : 'custom', name: known ? known.name : t };
+      return { id: uid('s'), type: known ? t : 'custom', name: known ? known.name : t, status: status || null, statusDate: status ? iso(addDays(today, -6)).slice(0, 10) : null };
     }),
     appXchange: Boolean(c.appXchange),
     implementations: c.impls.map(([product, count, complete]) => demoImplementation(product, count, complete, addDays(today, c.start))),

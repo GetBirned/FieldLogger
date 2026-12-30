@@ -4,7 +4,7 @@ export const APP_NAME = 'FieldLogger';
 // Bump DATA_VERSION whenever the shape of saved data changes, and add a MIGRATIONS step
 // that upgrades data from the version before. Steps run on load, after main.js has
 // snapshotted the data folder. Data from a newer FieldLogger opens read-only instead.
-export const DATA_VERSION = 8;
+export const DATA_VERSION = 9;
 
 const MIGRATIONS = {
   // 1.3.0 added implementations and customer codes to clients.
@@ -36,6 +36,9 @@ const MIGRATIONS = {
   7: (d) => ({ ...d, clients: (d.clients || []).map((c) => ({ training: [], ...c })) }),
   // 2.1 adds each client's telematics systems and whether they use App Xchange.
   8: (d) => ({ ...d, clients: (d.clients || []).map((c) => ({ telematics: [], appXchange: false, ...c })) }),
+  // 2.2 adds an optional status and statusDate to each telematics system. Nothing to convert:
+  // systems without one show "Set status" rather than a guess.
+  9: (d) => d,
 };
 
 export const dataVersionOf = (raw) => Number(raw?.version) || 1;
@@ -202,7 +205,7 @@ export const TRAINING_TYPES = [
 ];
 export const trainingType = (id) => TRAINING_TYPES.find((t) => t.id === id) || { id, name: 'Other training', hours: false };
 
-// Telematics systems offered for every client. Clients store client.telematics: [{ id, type, name }],
+// Telematics systems offered for every client. Clients store client.telematics: [{ id, type, name, status?, statusDate? }],
 // where anything typed in by hand has type 'custom' and its own name.
 export const TELEMATICS_SYSTEMS = [
   { id: 'visionlink', name: 'VisionLink (CAT)' },
@@ -211,6 +214,14 @@ export const TELEMATICS_SYSTEMS = [
   { id: 'verizon', name: 'Verizon' },
 ];
 export const telematicsName = (t) => TELEMATICS_SYSTEMS.find((x) => x.id === t.type)?.name || t.name || 'Other system';
+// Where a telematics connection stands. A system has no status until one is picked.
+export const TELEMATICS_STATUSES = [
+  { id: 'not-started', name: 'Not started' },
+  { id: 'waiting', name: 'Waiting on credentials' },
+  { id: 'connected', name: 'Connected' },
+  { id: 'verified', name: 'Verified' },
+];
+export const telematicsStatus = (t) => TELEMATICS_STATUSES.find((x) => x.id === t.status) || null;
 // White artwork, so always show it on a dark background (.appx-badge).
 export const APPXCHANGE_LOGO = '../assets/appxchange.png';
 

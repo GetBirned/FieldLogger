@@ -1576,6 +1576,16 @@ input::-webkit-calendar-picker-indicator { opacity: 0.55; cursor: pointer; }
 .training-hours-input { flex: none; display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--muted); }
 .training-hours-input .input { width: 84px; text-align: right; }
 
+.telematics-list li { align-items: center; }
+.telematics-list .training-name { min-width: 0; overflow-wrap: anywhere; }
+.telematics-list .menu-wrap { flex: none; }
+.tele-status { --tone: var(--muted); display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 7px 0 10px; border-radius: 99px; font-size: 11.5px; font-weight: 620; white-space: nowrap;
+  background: color-mix(in oklab, var(--tone) 13%, transparent); color: color-mix(in oklab, var(--tone) 70%, var(--text)); }
+.tele-status:hover { background: color-mix(in oklab, var(--tone) 22%, transparent); }
+.tele-status:not([class*='is-']) { background: none; box-shadow: inset 0 0 0 1px var(--border); color: var(--muted); }
+.tele-status.is-waiting { --tone: var(--warn); }
+.tele-status.is-connected { --tone: #3b82f6; }
+.tele-status.is-verified { --tone: var(--ok); }
 .telematics-add { display: flex; gap: 8px; margin-top: 8px; }
 .telematics-add .input { flex: 1; min-width: 0; }
 .appx-row { padding: 12px 18px 14px; border-top: 1px solid var(--border); }
