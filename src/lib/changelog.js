@@ -4,6 +4,14 @@
 
 export const CHANGELOG = [
   {
+    version: '2.4.1',
+    date: '2026-12-30',
+    title: 'Short names filled in',
+    items: [
+      { kind: 'improved', text: 'Built-in actions now come with short names for your notes, like Call, DB Pop, Kickoff and Config. Ones you renamed or already shortened are left alone. Change or clear any of them in Settings → Action types.' },
+    ],
+  },
+  {
     version: '2.4.0',
     date: '2026-12-30',
     title: 'Short action names',

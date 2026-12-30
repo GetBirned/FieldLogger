@@ -4,7 +4,7 @@ export const APP_NAME = 'FieldLogger';
 // Bump DATA_VERSION whenever the shape of saved data changes, and add a MIGRATIONS step
 // that upgrades data from the version before. Steps run on load, after main.js has
 // snapshotted the data folder. Data from a newer FieldLogger opens read-only instead.
-export const DATA_VERSION = 11;
+export const DATA_VERSION = 12;
 
 const MIGRATIONS = {
   // 1.3.0 added implementations and customer codes to clients.
@@ -44,6 +44,15 @@ const MIGRATIONS = {
   10: (d) => d,
   // 2.4 adds an optional shortName to action types, used in note lines. Nothing to convert.
   11: (d) => d,
+  // 2.4.1 fills in short names for the built-in actions, except ones that were renamed or
+  // already have a short name.
+  12: (d) => ({
+    ...d,
+    actionTypes: (d.actionTypes || []).map((t) => {
+      const def = DEFAULT_ACTION_TYPES.find((x) => x.id === t.id);
+      return def?.shortName && !t.shortName && t.name === def.name ? { ...t, shortName: def.shortName } : t;
+    }),
+  }),
 };
 
 export const dataVersionOf = (raw) => Number(raw?.version) || 1;
@@ -116,21 +125,21 @@ export const PALETTE = [
 // `milestone` (optional) is the Kantata milestone an action counts toward: logging it
 // against an implementation offers to tick that milestone.
 export const DEFAULT_ACTION_TYPES = [
-  { id: 'call', name: 'Phone Call', icon: 'phone', color: '#3b82f6', minutes: 30 },
+  { id: 'call', name: 'Phone Call', shortName: 'Call', icon: 'phone', color: '#3b82f6', minutes: 30 },
   { id: 'email', name: 'Email', icon: 'mail', color: '#06b6d4', minutes: 15 },
-  { id: 'dbpop', name: 'Database Population', icon: 'database', color: '#8b5cf6', minutes: 60, milestone: 'data' },
-  { id: 'template', name: 'Template Walkthrough', icon: 'layout-template', color: '#ec4899', minutes: 60, milestone: 'walkthrough' },
-  { id: 'access', name: 'Confirm Client Access', icon: 'key-round', color: '#10b981', minutes: 15, milestone: 'access' },
+  { id: 'dbpop', name: 'Database Population', shortName: 'DB Pop', icon: 'database', color: '#8b5cf6', minutes: 60, milestone: 'data' },
+  { id: 'template', name: 'Template Walkthrough', shortName: 'Templates', icon: 'layout-template', color: '#ec4899', minutes: 60, milestone: 'walkthrough' },
+  { id: 'access', name: 'Confirm Client Access', shortName: 'Access Check', icon: 'key-round', color: '#10b981', minutes: 15, milestone: 'access' },
   { id: 'training-handoff', name: 'Training Handoff', icon: 'graduation-cap', color: '#f59e0b', minutes: 30, milestone: 'training-handoff' },
   { id: 'sales-handoff', name: 'Sales Handoff', icon: 'handshake', color: '#f97316', minutes: 30, milestone: 'sales-handoff' },
-  { id: 'kickoff', name: 'Kickoff Meeting', icon: 'rocket', color: '#ef4444', minutes: 60 },
-  { id: 'training', name: 'Training Session', icon: 'presentation', color: '#eab308', minutes: 90 },
-  { id: 'config', name: 'Configuration', icon: 'settings-2', color: '#6366f1', minutes: 60 },
-  { id: 'import-review', name: 'Data Import Review', icon: 'file-spreadsheet', color: '#14b8a6', minutes: 30 },
+  { id: 'kickoff', name: 'Kickoff Meeting', shortName: 'Kickoff', icon: 'rocket', color: '#ef4444', minutes: 60 },
+  { id: 'training', name: 'Training Session', shortName: 'Training', icon: 'presentation', color: '#eab308', minutes: 90 },
+  { id: 'config', name: 'Configuration', shortName: 'Config', icon: 'settings-2', color: '#6366f1', minutes: 60 },
+  { id: 'import-review', name: 'Data Import Review', shortName: 'Import Review', icon: 'file-spreadsheet', color: '#14b8a6', minutes: 30 },
   { id: 'telematics', name: 'Telematics', icon: 'truck', color: '#0ea5e9', minutes: 60 },
-  { id: 'golive', name: 'Go-Live Support', icon: 'zap', color: '#84cc16', minutes: 60 },
-  { id: 'internal', name: 'Internal Meeting', icon: 'users', color: '#64748b', minutes: 30 },
-  { id: 'docs', name: 'Documentation', icon: 'file-text', color: '#a855f7', minutes: 30 },
+  { id: 'golive', name: 'Go-Live Support', shortName: 'Go-Live', icon: 'zap', color: '#84cc16', minutes: 60 },
+  { id: 'internal', name: 'Internal Meeting', shortName: 'Internal Mtg', icon: 'users', color: '#64748b', minutes: 30 },
+  { id: 'docs', name: 'Documentation', shortName: 'Docs', icon: 'file-text', color: '#a855f7', minutes: 30 },
 ];
 
 // Icons offered in the action-type editor.
